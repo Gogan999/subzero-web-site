@@ -1,7 +1,7 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAlbums, photoAlt } from '../../lib/gallery';
+import { getAlbums, photoAlt, planRows, ratio } from '../../lib/gallery';
 import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -13,6 +13,13 @@ export async function getStaticPaths() {
 }
 
 const { album, newer, older } = Astro.props;
+// Rows for phones, tablets and desktops: --s is a row's total width, --g the number of gaps in it.
+const layouts = [1.4, 3, 4.4].map((target, size) =>
+  planRows(album.photos, target).flatMap((row) => {
+    const sum = row.reduce((n, p) => n + ratio(p), 0);
+    return row.map(() => `--s${size}:${sum.toFixed(3)};--g${size}:${row.length - 1}`);
+  }),
+);
 const photos = await Promise.all(
   album.photos.map(async (photo, i) => ({
     ...photo,
@@ -31,10 +38,10 @@ const photos = await Promise.all(
     <ul class="photos" role="list">
       {
         photos.map((photo, i) => (
-          <li style={`--r:${(photo.image.width / photo.image.height).toFixed(3)}`}>
+          <li style={[`--r:${ratio(photo).toFixed(3)}`, ...layouts.map((l) => l[i])].join(';')}>
             <figure>
               <a href={photo.full} class="photo" data-index={i} data-caption={photo.caption ?? ''}>
-                <Image src={photo.image} alt={photo.alt} widths={[320, 480, 720]} sizes="(min-width: 700px) 380px, 92vw" />
+                <Image src={photo.image} alt={photo.alt} widths={[320, 480, 720]} sizes="(min-width: 1000px) 480px, (min-width: 640px) 50vw, 92vw" />
               </a>
               {photo.caption && <figcaption>{photo.caption}</figcaption>}
             </figure>
@@ -122,8 +129,22 @@ const photos = await Promise.all(
     margin-top: 28px;
   }
   .photos li {
-    flex: var(--r) 1 calc(var(--r) * 230px);
-    max-width: calc(var(--r) * 400px);
+    --sum: var(--s0);
+    --gaps: var(--g0);
+    flex: 0 0 calc((100% - var(--gaps) * 12px - 1px) * var(--r) / var(--sum));
+    max-width: calc(var(--r) * 480px);
+  }
+  @media (min-width: 640px) {
+    .photos li {
+      --sum: var(--s1);
+      --gaps: var(--g1);
+    }
+  }
+  @media (min-width: 1000px) {
+    .photos li {
+      --sum: var(--s2);
+      --gaps: var(--g2);
+    }
   }
   .photo {
     display: block;

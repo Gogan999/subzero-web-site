@@ -44,3 +44,22 @@ export async function getAlbums(): Promise<Album[]> {
 export function photoAlt(album: Album, photo: Photo, index: number): string {
   return photo.caption ?? `${album.data.title}, photo ${index + 1} of ${album.photos.length}`;
 }
+
+export const ratio = (photo: Photo) => photo.image.width / photo.image.height;
+
+// Splits an album into rows of about the same height, so the last row is as full as the others.
+// `target` is how wide a row should be compared with its height.
+export function planRows(photos: Photo[], target: number): Photo[][] {
+  const best = [{ cost: 0, start: 0 }];
+  for (let end = 1; end <= photos.length; end++) {
+    best[end] = { cost: Infinity, start: 0 };
+    for (let start = end - 1, width = 0; start >= 0; start--) {
+      width += ratio(photos[start]);
+      const cost = best[start].cost + (target / width - 1) ** 2;
+      if (cost < best[end].cost) best[end] = { cost, start };
+    }
+  }
+  const rows: Photo[][] = [];
+  for (let end = photos.length; end > 0; end = best[end].start) rows.unshift(photos.slice(best[end].start, end));
+  return rows;
+}

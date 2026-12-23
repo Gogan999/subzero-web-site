@@ -3,7 +3,7 @@ title: "2016 Season Conclusion"
 date: 2016-05-27
 summary: "From an Industrial Design Award and finalist run at the Lake Superior Regional to the FIRST Championship in St. Louis and the state tournament: a look back at our second season."
 cover: ../../assets/gallery/2016-world-championships/14.jpg
-coverAlt: "SubZero team members walking toward the Gateway Arch in St. Louis"
+coverAlt: "The Gateway Arch between buildings in St. Louis"
 tags: ["2016 STRONGHOLD", "Competition", "Awards"]
 ---
 

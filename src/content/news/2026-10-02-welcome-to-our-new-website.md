@@ -3,7 +3,7 @@ title: "Welcome to Our New Website"
 date: 2026-10-02
 summary: "SubZero has a new home on the web, with twelve seasons of history, our photo archive and news, all in one place."
 cover: ../../assets/brand/team-photo.jpg
-coverAlt: "SubZero Robotics team photo in the Esko High School gym bleachers"
+coverAlt: "SubZero Robotics team photo on a school staircase"
 tags: ["Team News"]
 ---
 

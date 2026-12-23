@@ -1,13 +1,13 @@
-// The departments students can join. Shown on the About page and in the join band.
+// The departments students can join. Shown on the About page.
 export const subteams: { name: string; text: string }[] = [
-  { name: 'Design & CAD', text: 'Turn strategy into mechanisms: sketch, prototype and model the robot in CAD.' },
-  { name: 'Fabrication', text: 'Machine, cut, drill and assemble. Our shop turns raw aluminum into a robot.' },
-  { name: 'Electrical', text: 'Wire the power distribution, motor controllers, sensors and pneumatics, cleanly and safely.' },
-  { name: 'Programming', text: 'Write the code that drives the robot, from teleop controls to autonomous routines and vision.' },
-  { name: 'Strategy & Scouting', text: 'Break down the game, scout every match and help pick the right alliance partners.' },
-  { name: 'Business & Outreach', text: 'Find sponsors, plan fundraisers and share STEM with our community.' },
-  { name: 'Media & Design', text: 'Photos, video, social media, graphic design and the team look that makes SubZero, SubZero.' },
-  { name: 'Safety', text: 'Keep everyone safe in the shop and the pits, and build a culture of safety on the team.' },
+  { name: 'Design & CAD', text: 'Sketch and prototype each mechanism, then model the robot in CAD.' },
+  { name: 'Fabrication', text: 'Cut, drill and machine the parts, then put the robot together.' },
+  { name: 'Electrical', text: 'Wire the power distribution, motor controllers, sensors and pneumatics.' },
+  { name: 'Programming', text: 'Write the code for the driver controls, the autonomous routines and the vision system.' },
+  { name: 'Strategy & Scouting', text: 'Study the rules of the game, scout every match and help pick alliance partners.' },
+  { name: 'Business & Outreach', text: 'Find sponsors, plan fundraisers and run community events.' },
+  { name: 'Media & Design', text: 'Take the photos and video, run social media and do the graphic design.' },
+  { name: 'Safety', text: 'Look after safety in the shop and the pits.' },
 ];
 
 // Written by the team at a 2019 core values session.

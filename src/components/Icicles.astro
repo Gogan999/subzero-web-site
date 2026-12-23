@@ -1,0 +1,35 @@
+---
+// The icicles that hang from the logo on our team shirts, in the page's color.
+// Each one: [left edge, width, length]. They repeat every 760px.
+const icicles = [
+  [6, 26, 34], [30, 20, 20], [52, 34, 62], [84, 18, 26], [112, 28, 44], [150, 22, 22], [178, 38, 74], [212, 20, 38],
+  [244, 24, 24], [276, 32, 54], [306, 18, 20], [336, 26, 36], [372, 40, 66], [408, 20, 30], [440, 24, 48], [476, 20, 22],
+  [502, 34, 58], [534, 18, 26], [566, 28, 40], [604, 36, 78], [638, 20, 32], [668, 24, 24], [700, 30, 50], [732, 18, 26],
+];
+const top = 8;
+let d = `M0 0V${top}`;
+let x = 0;
+for (const [left, width, length] of icicles) {
+  const mid = left + width / 2;
+  const right = left + width;
+  if (left > x) d += `Q${(x + left) / 2} ${top - 3} ${left} ${top}`;
+  d += `C${left + width * 0.24} ${top + length * 0.2} ${mid - width * 0.13} ${top + length * 0.62} ${mid - 1.4} ${top + length}`;
+  d += `Q${mid} ${top + length + 2.5} ${mid + 1.4} ${top + length}`;
+  d += `C${mid + width * 0.1} ${top + length * 0.6} ${right - width * 0.26} ${top + length * 0.24} ${right} ${top}`;
+  x = right;
+}
+d += `Q${(x + 760) / 2} ${top - 3} 760 ${top}V0Z`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="92"><path fill="#fff" d="${d}"/></svg>`;
+---
+
+<div class="icicles" aria-hidden="true" style={`--shape:url("data:image/svg+xml,${encodeURIComponent(svg)}")`}></div>
+
+<style>
+  .icicles {
+    height: 92px;
+    margin-top: -1px;
+    background: var(--paper);
+    -webkit-mask: var(--shape) repeat-x center top;
+    mask: var(--shape) repeat-x center top;
+  }
+</style>

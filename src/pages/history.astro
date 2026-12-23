@@ -1,282 +1,215 @@
 ---
-import { Image } from 'astro:assets';
-import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
-import { getRobots, getSeasons, getTeamStats } from '../lib/content';
+import { getSeasons, getTeamStats } from '../lib/content';
 import { getAlbums } from '../lib/gallery';
 import { withBase } from '../lib/url';
 
-import headerPhoto from '../assets/news/iowa-regional-champions.jpg';
+import iowaPhoto from '../assets/news/iowa-regional-champions.jpg';
 
 const seasons = await getSeasons();
 const stats = await getTeamStats();
 const albumIds = new Set((await getAlbums()).map((a) => a.id));
-const robotImages = new Map((await getRobots()).map((r) => [String(r.year), r.image]));
+const wonEvent = (result?: string) => result?.startsWith('Event Champions') ?? false;
+
+// One table row per event. Awards go beside the event they were won at.
+const rows = seasons.map((s) => ({
+  ...s,
+  events: s.data.events.map((e) => ({
+    ...e,
+    awards: s.data.awards
+      .filter((a) => a.event === e.name)
+      .map((a) => a.name.replace(/ sponsored by .*/, '')),
+  })),
+}));
 ---
 
 <BaseLayout
   title="Season History"
   description={`Every SubZero Robotics season since ${site.rookieYear}: games, robots, events, results and awards for FRC Team ${site.teamNumber}.`}
 >
-  <PageHeader
-    title={`${stats.seasons} seasons of SubZero`}
-    image={headerPhoto}
-    lead={`From RECYCLE RUSH in ${site.rookieYear} to today: every game, robot, event and award. Official results come from FIRST.`}
-  />
-
-  <section class="stats-wrap" aria-label="Team at a glance">
-    <div class="container">
-      <dl class="stats">
-        <div><dd>{stats.seasons}</dd><dt>Seasons competed</dt></div>
-        <div><dd>{stats.awards}</dd><dt>Awards won</dt></div>
-        <div><dd>{stats.regionalWins}</dd><dt>Regional titles</dt></div>
-        <div><dd>{stats.championships}</dd><dt>FIRST Championship trips</dt></div>
-      </dl>
+  <div class="wrap page">
+    <div class="intro">
+      <div>
+        <h1>Season history</h1>
+        <p>
+          {`We played our first season in ${site.rookieYear}. In ${stats.seasons} seasons we have won ${stats.regionalWins} regionals, played at the FIRST Championship ${stats.championships} times and earned ${stats.awards} awards.`}
+        </p>
+        <p>
+          The record is wins-losses-ties in qualification matches. Results come from
+          <a href={site.social.firstEvents}>FIRST Events</a> and <a href={site.social.blueAlliance}>The Blue Alliance</a>.
+        </p>
+      </div>
+      <Photo src={iowaPhoto} alt="SubZero students with the 2017 Iowa Regional winner banner, the trophy and their robot" caption="After winning the Iowa Regional, 2017" sizes="(min-width: 800px) 460px, 100vw" eager />
     </div>
-  </section>
 
-  <section class="section">
-    <div class="container">
-      <ol class="seasons" role="list">
-        {
-          seasons.map((s) => {
-            const image = robotImages.get(s.id);
-            return (
-              <li class:list={['season', { 'season--highlight': s.data.highlight }]} id={`season-${s.id}`}>
-                <div class="thumb">
-                  {image ? (
-                    <Image src={image} alt="" width={480} height={300} fit="cover" widths={[320, 480, 720]} sizes="(min-width: 900px) 560px, 100vw" />
-                  ) : (
-                    <span class="thumb-year" aria-hidden="true">{s.id}</span>
-                  )}
-                  <span class="year">{s.id}</span>
-                </div>
-                <div class="body">
-                  <p class="game">{s.data.game}</p>
-                  <h2>{s.data.robot ?? `${s.id} season`}</h2>
-                  {s.data.summary && <p class="summary">{s.data.summary}</p>}
-                  {s.data.events.length > 0 && (
-                    <ul class="events" role="list">
-                      {s.data.events.map((e) => (
-                        <li>
-                          <div>
-                            <p class="event-name">{e.name}</p>
-                            {e.location && <p class="muted small">{e.location}</p>}
-                          </div>
-                          <div class="event-result">
-                            {e.rank && <span>Ranked {e.rank}</span>}
-                            {e.record && <span class="muted">{e.record}</span>}
-                            {e.result && <span class="result">{e.result}</span>}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {s.data.awards.length > 0 && (
-                    <ul class="award-list">
-                      {s.data.awards.map((a) => (
-                        <li>
-                          {a.name.replace(/ sponsored by .*/, '')}, {a.event}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {s.data.album && albumIds.has(s.data.album) && (
-                    <a class="album-link" href={withBase(`/gallery/${s.data.album}/`)}>
-                      See photos
-                    </a>
-                  )}
-                </div>
-              </li>
-            );
-          })
-        }
-      </ol>
-      <p class="source muted">
-        Results from <a href={site.social.firstEvents} rel="noopener">FIRST Events</a> and
-        <a href={site.social.blueAlliance} rel="noopener">The Blue Alliance</a>. Records are qualification wins-losses-ties.
-      </p>
-    </div>
-  </section>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Season</th>
+          <th scope="col">Event</th>
+          <th scope="col">Rank</th>
+          <th scope="col">Record</th>
+          <th scope="col">Playoffs</th>
+          <th scope="col">Awards</th>
+        </tr>
+      </thead>
+      {
+        rows.map((s) => (
+          <tbody id={`season-${s.id}`}>
+            {(s.events.length ? s.events : [undefined]).map((e, i) => (
+              <tr class:list={{ won: wonEvent(e?.result) }}>
+                {i === 0 && (
+                  <th scope="rowgroup" rowspan={Math.max(s.events.length, 1)} class="season">
+                    <span class="year">{s.id}</span>
+                    <span class="game">{s.data.game}</span>
+                    {s.data.robot && <span class="small">Robot: {s.data.robot}</span>}
+                    {s.data.album && albumIds.has(s.data.album) && (
+                      <a class="small" href={withBase(`/gallery/${s.data.album}/`)}>Photos</a>
+                    )}
+                  </th>
+                )}
+                {e ? (
+                  <>
+                    <td class="event">
+                      {e.name}
+                      {e.location && <span class="small">{e.location}</span>}
+                    </td>
+                    <td data-label="Rank">{e.rank}</td>
+                    <td data-label="Record">{e.record}</td>
+                    <td data-label="Playoffs">{e.result}</td>
+                    <td data-label="Awards">{e.awards.join(', ')}</td>
+                  </>
+                ) : (
+                  <td colspan="5" class="event">{s.data.summary}</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        ))
+      }
+    </table>
+  </div>
 </BaseLayout>
 
 <style>
-  /* Stats */
-  .stats {
-    margin: 0;
+  .intro {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    border-inline: 1px solid var(--border);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    gap: 24px clamp(28px, 5vw, 72px);
+    align-items: start;
+    margin-bottom: clamp(32px, 4vw, 52px);
   }
-  .stats > div {
-    padding: 20px 24px;
-    border-left: 1px solid var(--border);
+  .intro p {
+    max-width: 58ch;
   }
-  .stats > div:first-child {
-    border-left: 0;
-  }
-  .stats dd {
+  .intro p:last-child {
     margin: 0;
-    font-family: var(--font-display);
-    font-stretch: 78%;
-    font-weight: 750;
-    font-size: clamp(2.4rem, 5vw, 3.4rem);
-    line-height: 1;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 18px 10px 0;
+  }
+  thead th {
+    font-size: 0.9rem;
+    padding-block: 0 8px;
+  }
+  tbody {
+    border-top: 1px solid var(--gray);
+  }
+  tbody tr:first-child > * {
+    padding-top: 18px;
+  }
+  tbody tr:last-child > * {
+    padding-bottom: 18px;
+  }
+  tbody tr > :nth-last-child(5) {
+    font-weight: 650;
+  }
+  td[data-label='Rank'],
+  td[data-label='Record'] {
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  .stats dt {
-    font-family: var(--font-label);
-    font-weight: 600;
-    font-size: 0.95rem;
-    line-height: 1.3;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-    margin-top: 6px;
-  }
-  @media (max-width: 700px) {
-    .stats {
-      grid-template-columns: 1fr 1fr;
-    }
-    .stats > div:nth-child(3) {
-      border-left: 0;
-    }
-    .stats > div:nth-child(n + 3) {
-      border-top: 1px solid var(--border);
-    }
-  }
-
-  /* Season cards */
-  .seasons {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 860px) {
-    .seasons {
-      grid-template-columns: 1fr;
-    }
-  }
   .season {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    scroll-margin-top: calc(var(--header-h) + 16px);
+    width: 250px;
+    font-weight: 400;
+    padding-right: 28px;
   }
-  .season--highlight {
-    border-color: var(--gold-400);
-  }
-  .thumb {
-    position: relative;
-    aspect-ratio: 16 / 7;
-    background: var(--navy-900);
-    overflow: hidden;
-  }
-  .thumb :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .thumb-year {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-display);
-    font-stretch: 78%;
-    font-weight: 750;
-    font-size: 4rem;
-    color: var(--border);
+  .season > * {
+    display: block;
   }
   .year {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 6px 12px;
-    background: rgb(8 17 31 / 0.88);
-    font-family: var(--font-display);
-    font-stretch: 78%;
-    font-weight: 750;
-    font-size: 1.15rem;
-  }
-  .season--highlight .year {
-    background: var(--gold-400);
-    color: var(--on-accent);
-  }
-  .body {
-    padding: 18px 20px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex: 1;
-  }
-  .body > * {
-    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
   }
   .game {
-    font-family: var(--font-label);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
+    margin-top: 6px;
+    font-weight: 650;
   }
-  h2 {
-    font-size: 2rem;
+  .event .small {
+    display: block;
+    font-weight: 400;
   }
-  .summary {
-    color: var(--text-soft);
-    font-size: 0.95rem;
+  .won td[data-label='Playoffs'] {
+    font-weight: 700;
+    color: var(--link);
   }
-  .events {
-    list-style: none;
-    padding: 0;
-    border-top: 1px solid var(--border);
-  }
-  .events li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 16px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .events p {
-    margin: 0;
-  }
-  .event-name {
-    font-weight: 600;
-  }
-  .small {
-    font-size: 0.85rem;
-  }
-  .event-result {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 12px;
-    font-size: 0.9rem;
-  }
-  .result {
-    font-weight: 600;
-    color: var(--ice-300);
-  }
-  .award-list {
-    font-size: 0.93rem;
-  }
-  .album-link {
-    margin-top: auto;
-    font-weight: 600;
-    font-size: 0.95rem;
-  }
-  .source {
-    margin: 24px 0 0;
-    font-size: 0.88rem;
-    text-align: center;
+
+  @media (max-width: 800px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+    tbody {
+      padding: 16px 0 20px;
+    }
+    th,
+    td {
+      padding: 0;
+      border: 0;
+    }
+    tbody tr > * {
+      padding-block: 0 !important;
+    }
+    .season {
+      width: auto;
+    }
+    .event {
+      margin-top: 14px;
+    }
+    td[data-label='Rank'],
+    td[data-label='Record'] {
+      display: inline-block;
+      margin-right: 18px;
+    }
+    td[data-label]:empty {
+      display: none;
+    }
+    td[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--soft);
+      font-weight: 400;
+    }
   }
 </style>

@@ -4,85 +4,51 @@ import type { Sponsor } from '../lib/sponsors';
 
 interface Props {
   sponsor: Sponsor;
-  /** Force a display mode (e.g. logos only on the home page). */
-  display?: Sponsor['display'];
 }
 const { sponsor } = Astro.props;
-const display = Astro.props.display && sponsor.logo ? Astro.props.display : sponsor.display;
-const heights = { xl: 110, lg: 84, md: 64, sm: 48, xs: 38 };
+// Size is the only thing that shows a sponsor's level. Never print the level or the amount.
+const heights = { xl: 128, lg: 96, md: 74, sm: 56, xs: 44 };
 const h = heights[sponsor.size];
-const Tag = sponsor.url ? 'a' : 'div';
+const Tag = sponsor.url ? 'a' : 'span';
 ---
 
-<Tag
-  class:list={['sponsor', `size-${sponsor.size}`, `display-${display}`]}
-  href={sponsor.url}
-  rel={sponsor.url ? 'noopener sponsored' : undefined}
-  target={sponsor.url ? '_blank' : undefined}
-  title={sponsor.name}
->
+<Tag class={`sponsor ${sponsor.size}`} href={sponsor.url} rel={sponsor.url ? 'sponsored' : undefined}>
   {
-    display !== 'name' && sponsor.logo && (
-      <Image src={sponsor.logo} alt={display === 'logo' ? sponsor.name : ''} height={h * 2} style={`max-height:${h}px`} />
+    sponsor.display !== 'name' && sponsor.logo && (
+      <Image src={sponsor.logo} alt={sponsor.display === 'logo' ? sponsor.name : ''} height={h * 2} style={`max-height:${h}px`} />
     )
   }
-  {display !== 'logo' && <span class="name">{sponsor.name}</span>}
+  {sponsor.display !== 'logo' && <span class="name">{sponsor.name}</span>}
 </Tag>
 
 <style>
   .sponsor {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 18px;
-    border-radius: var(--radius-sm);
-    background: #fff;
-    border: 1px solid var(--border);
-    color: #0a1730;
+    gap: 14px;
+    color: #1d1e24; /* always on white, see SponsorWall */
     text-decoration: none;
-    text-align: center;
-    min-height: calc(var(--h) + 28px);
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease;
   }
-  a.sponsor:hover {
-    border-color: var(--text-muted);
+  a.sponsor:hover .name {
+    text-decoration: underline;
   }
-  .sponsor :global(img) {
+  .sponsor img {
     width: auto;
-    max-width: 100%;
+    max-width: min(100%, 420px);
     object-fit: contain;
+    border-radius: 0;
   }
   .name {
-    font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.2;
   }
-  .size-xl {
-    --h: 110px;
-    font-size: 1.35rem;
+  .xl .name {
+    font-size: 1.9rem;
   }
-  .size-lg {
-    --h: 84px;
-    font-size: 1.2rem;
+  .lg .name {
+    font-size: 1.6rem;
   }
-  .size-md {
-    --h: 64px;
-    font-size: 1.05rem;
-  }
-  .size-sm {
-    --h: 48px;
-    font-size: 0.95rem;
-  }
-  .size-xs {
-    --h: 38px;
-    font-size: 0.88rem;
-    padding: 10px 14px;
-  }
-  .display-name {
-    min-height: auto;
+  .md .name {
+    font-size: 1.3rem;
   }
 </style>

@@ -1,48 +1,191 @@
 ---
-import PageHeader from '../components/PageHeader.astro';
-import RobotCard from '../components/RobotCard.astro';
+import { Image } from 'astro:assets';
+import Photo from '../components/Photo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
-import { getRobots } from '../lib/content';
+import { getRobots, type Robot } from '../lib/content';
 
-import headerPhoto from '../assets/robots/2019.jpg';
-
-const robots = await getRobots();
+const [current, ...rest] = await getRobots();
+// Robots with a list of specs get a data sheet. The older ones are mostly a photo.
+const sheets = rest.filter((r) => r.specs.length > 0);
+const older = rest.filter((r) => r.specs.length === 0);
+const count = rest.length + 1;
+const title = (r: Robot) => r.name ?? `${r.year} robot`;
+const alt = (r: Robot) => `${r.name ?? 'SubZero robot'} with 5690 on its bumpers, ${r.year}`;
+const awards = (r: Robot) => r.awards.map((a) => `${a.name.replace(/ sponsored by .*/, '')}, ${a.event}`);
+const links = (r: Robot) =>
+  [
+    { label: 'Technical binder', href: r.binder },
+    { label: 'CAD model in Onshape', href: r.onshape },
+    { label: 'Video', href: r.video },
+  ].filter((l) => l.href);
 ---
 
 <BaseLayout
   title="Robots"
   description={`Every robot built by SubZero Robotics, FRC Team ${site.teamNumber}, since ${site.rookieYear}: names, games, specs, awards and technical binders.`}
 >
-  <PageHeader
-    title="Our robots"
-    image={headerPhoto}
-    lead={`${robots.length} robots since ${site.rookieYear}, each one designed, machined, wired and programmed by students in a few weeks each winter.`}
-  />
+  <div class="wrap page">
+    <h1>Our robots</h1>
+    <p class="text">
+      {`FIRST announces a new game each January, so we build a new robot each year. These are the ${count} we have built since ${site.rookieYear}.`}
+    </p>
 
-  <section class="section">
-    <div class="container">
-      <div class="robot-grid">
-        {robots.map((robot, i) => <RobotCard robot={robot} featured={i === 0} />)}
+    <article class="current" id={`robot-${current.year}`}>
+      {current.image && <Photo src={current.image} alt={alt(current)} sizes="(min-width: 1230px) 1160px, 100vw" eager />}
+      <div class="sheet">
+        <div>
+          <h2>{title(current)} {current.name && <span class="year">{current.year}</span>}</h2>
+          <p class="soft">Game: {current.game}</p>
+          <p>{current.summary}</p>
+        </div>
+        <div>
+          <ul role="list" class="specs">{current.specs.map((s) => <li>{s}</li>)}</ul>
+          {awards(current).map((a) => <p class="award">{a}</p>)}
+          <p class="links">{links(current).map((l) => <a href={l.href}>{l.label}</a>)}</p>
+        </div>
       </div>
+    </article>
+
+    {
+      sheets.map((r) => (
+        <article class="row" id={`robot-${r.year}`}>
+          {r.image && <Photo src={r.image} alt={alt(r)} sizes="(min-width: 900px) 460px, 100vw" />}
+          <div>
+            <h2>
+              {title(r)} {r.name && <span class="year">{r.year}</span>}
+            </h2>
+            <p class="soft">Game: {r.game}</p>
+            <p>{r.summary}</p>
+            {awards(r).map((a) => (
+              <p class="award">{a}</p>
+            ))}
+          </div>
+          <div>
+            <ul role="list" class="specs">
+              {r.specs.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+            <p class="links">
+              {links(r).map((l) => (
+                <a href={l.href}>{l.label}</a>
+              ))}
+            </p>
+          </div>
+        </article>
+      ))
+    }
+
+    <div class="older">
+      {
+        older.map((r) => {
+          const ratio = r.image ? r.image.width / r.image.height : 1.5;
+          return (
+            <article id={`robot-${r.year}`} style={`--r:${ratio.toFixed(3)}`}>
+              {r.image && <Image src={r.image} alt={alt(r)} widths={[400, 640, 900]} sizes="(min-width: 900px) 520px, 100vw" />}
+              <h2>
+                {title(r)} {r.name && <span class="year">{r.year}</span>}
+              </h2>
+              <p class="soft">Game: {r.game}</p>
+              <p>{r.summary}</p>
+            </article>
+          );
+        })
+      }
     </div>
-  </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .robot-grid {
-    display: grid;
-    gap: 40px 28px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  h2 {
+    margin-bottom: 0.2em;
   }
-  @media (max-width: 1000px) {
-    .robot-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .year {
+    font-weight: 400;
+    color: var(--soft);
+  }
+  .soft {
+    margin-bottom: 0.4em;
+  }
+  .current {
+    margin-top: 28px;
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px clamp(28px, 5vw, 72px);
+    margin-top: 22px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 420px 1fr 270px;
+    gap: 16px clamp(24px, 3vw, 40px);
+    align-items: start;
+    margin-top: clamp(48px, 5vw, 68px);
+  }
+  .specs li {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.4;
+  }
+  .specs li:first-child {
+    padding-top: 0;
+  }
+  .award {
+    margin: 12px 0 0;
+    font-weight: 650;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 12px 0 0;
+  }
+  /* Photos in a row share a height, so each keeps its own shape. */
+  .older {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 28px;
+    margin-top: clamp(48px, 5vw, 68px);
+  }
+  .older article {
+    flex: var(--r) 1 calc(var(--r) * 270px);
+    max-width: calc(var(--r) * 430px);
+  }
+  .older article:nth-child(n + 5) {
+    flex-basis: calc(var(--r) * 200px);
+  }
+  .older img {
+    width: 100%;
+    aspect-ratio: var(--r);
+    margin-bottom: 14px;
+  }
+  .older p {
+    max-width: 54ch;
+  }
+  .older p:last-child {
+    margin: 0;
+  }
+  @media (max-width: 1040px) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .row > :last-child {
+      grid-column: 2;
     }
   }
-  @media (max-width: 640px) {
-    .robot-grid {
+  @media (max-width: 700px) {
+    .sheet,
+    .row {
       grid-template-columns: 1fr;
+    }
+    .row > :last-child {
+      grid-column: auto;
+    }
+    .older article,
+    .older article:nth-child(n + 5) {
+      flex-basis: 100%;
     }
   }
 </style>

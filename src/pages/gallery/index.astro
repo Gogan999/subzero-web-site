@@ -1,60 +1,101 @@
 ---
-import AlbumCard from '../../components/AlbumCard.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAlbums } from '../../lib/gallery';
-
-import headerPhoto from '../../assets/gallery/2026-season-highlights/01.jpg';
+import { withBase } from '../../lib/url';
 
 const albums = await getAlbums();
 const years = [...new Set(albums.map((a) => a.year))];
 const photoCount = albums.reduce((n, a) => n + a.photos.length, 0);
+const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+// A few frames from each album, starting with its cover.
+const frames = (a: (typeof albums)[number]) => [a.cover!, ...a.photos.filter((p) => p !== a.cover)].slice(0, 7);
 ---
 
 <BaseLayout title="Gallery" description="Photos from SubZero Robotics competitions, build seasons, kickoffs and community outreach since 2015.">
-  <PageHeader
-    image={headerPhoto}
-    title="Gallery"
-    lead={`${photoCount} photos in ${albums.length} albums: competitions, build nights, kickoffs and community events.`}
-  />
-
-  <section class="section">
-    <div class="container">
-      {
-        years.map((year) => (
-          <section class="year-group" aria-labelledby={`y-${year}`}>
-            <h2 id={`y-${year}`} class="year">{year}</h2>
-            <div class="grid grid--4">
-              {albums
-                .filter((a) => a.year === year)
-                .map((album) => (
-                  <AlbumCard album={album} />
-                ))}
-            </div>
-          </section>
-        ))
-      }
-    </div>
-  </section>
+  <div class="wrap page">
+    <h1>Photo albums</h1>
+    <p class="text">
+      {photoCount} photos in {albums.length} albums. Jump to
+      {years.map((y, i) => <><a href={`#y-${y}`}>{y}</a>{i < years.length - 1 && ', '}</>)}.
+    </p>
+    {
+      years.map((year) => (
+        <section aria-labelledby={`y-${year}`}>
+          <h2 id={`y-${year}`}>{year}</h2>
+          {albums
+            .filter((a) => a.year === year)
+            .map((a) => (
+              <a class="album" href={withBase(`/gallery/${a.id}/`)}>
+                <span class="label">
+                  <strong>{a.data.title}</strong>
+                  <span class="small">
+                    {month(a.data.date)}, {a.photos.length} {a.photos.length === 1 ? 'photo' : 'photos'}
+                  </span>
+                </span>
+                <span class="strip">
+                  {frames(a).map((p) => (
+                    <Image src={p.image} alt="" height={132} densities={[1, 2]} style={`--r:${(p.image.width / p.image.height).toFixed(3)}`} />
+                  ))}
+                </span>
+              </a>
+            ))}
+        </section>
+      ))
+    }
+  </div>
 </BaseLayout>
 
 <style>
-  .year-group + .year-group {
-    margin-top: clamp(40px, 6vw, 64px);
+  section {
+    margin-top: 44px;
   }
-  .year {
-    font-size: 1.1rem;
-    letter-spacing: 0.12em;
-    color: var(--text-muted);
+  h2 {
+    margin-bottom: 6px;
+  }
+  .album {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 10px 28px;
+    align-items: start;
+    padding: 14px 0;
+    text-decoration: none;
+  }
+  .label strong {
+    display: block;
+    line-height: 1.3;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .album:hover strong {
+    text-decoration-thickness: 2px;
+  }
+  /* One strip per album, like a contact sheet. Frames that don't fit are cut off. */
+  .strip {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 6px;
+    height: 132px;
+    overflow: hidden;
   }
-  .year::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
+  .strip img {
+    --h: 132px;
+    height: var(--h);
+    flex: 1 0 calc(var(--h) * var(--r));
+    max-width: min(100%, calc(var(--h) * var(--r) * 1.35));
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  @media (max-width: 760px) {
+    .album {
+      grid-template-columns: 1fr;
+    }
+    .strip {
+      height: 104px;
+    }
+    .strip img {
+      --h: 104px;
+    }
   }
 </style>

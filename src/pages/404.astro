@@ -1,36 +1,19 @@
 ---
-import Icon from '../components/Icon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { nav } from '../data/site';
 import { withBase } from '../lib/url';
 ---
 
 <BaseLayout title="Page not found" description="This page could not be found." noindex>
-  <section class="not-found frost">
-    <div class="container">
-      <Icon name="snowflake" size={64} class="flake" />
-      <p class="eyebrow">Error 404</p>
-      <h1>This page froze up.</h1>
-      <p class="lead">We couldn't find what you were looking for. It may have moved when we rebuilt our website.</p>
-      <div class="btn-row">
-        <a class="btn btn--accent" href={withBase('/')}>Back to home</a>
-        <a class="textlink" href={withBase('/news/')}>Read the news</a>
-      </div>
-    </div>
-  </section>
+  <div class="wrap page">
+    <h1>Page not found</h1>
+    <p class="text">
+      The address may have a typo, or the page may have moved when we rebuilt the website in 2026. Try the
+      <a href={withBase('/')}>home page</a> or one of these:
+    </p>
+    <ul>
+      {nav.map((n) => <li><a href={withBase(n.href)}>{n.label}</a></li>)}
+      <li><a href={withBase('/contact/')}>Contact</a></li>
+    </ul>
+  </div>
 </BaseLayout>
-
-<style>
-  .not-found {
-    min-height: 70vh;
-    display: grid;
-    align-items: center;
-    padding-block: 80px;
-  }
-  .not-found :global(.flake) {
-    color: var(--ice-300);
-    margin-bottom: 24px;
-  }
-  .lead {
-    margin-bottom: 28px;
-  }
-</style>

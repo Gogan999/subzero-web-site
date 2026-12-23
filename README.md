@@ -59,7 +59,7 @@ You can make all of these edits right on GitHub.com: open the file, click the âœ
    ---
    title: "Lake Superior Regional Recap"
    date: 2027-03-08
-   summary: "One or two sentences that show up on the news cards."
+   summary: "One or two sentences that show up in the news list."
    cover: ../../assets/news/lake-superior-2027.jpg   # optional
    coverAlt: "Describe the photo for screen readers"   # needed if you use a cover
    tags: ["2027 Season", "Competition"]
@@ -96,9 +96,9 @@ The URL drops the date: `2027-03-08-lake-superior-recap.md` becomes `/news/lake-
 
 ### Add a new season
 
-Open `src/data/seasons.yaml`, copy the top entry, paste it above, and update it. Official results are at `https://frc-events.firstinspires.org/<year>/team/5690`. The home page stats (seasons, awards, regional titles, Championship trips) and the "Latest season" card update automatically.
+Open `src/data/seasons.yaml`, copy the top entry, paste it above, and update it. Official results are at `https://frc-events.firstinspires.org/<year>/team/5690`. The History page, the totals on it, and the results on the home page update automatically.
 
-Set `highlight: true` for a big season (a trophy marker), and `album: <album-id>` to link a photo album.
+Add `album: <album-id>` to link a photo album. The `summary` only shows on the History page if a season has no events.
 
 ### Update sponsors
 
@@ -113,7 +113,7 @@ Edit `src/data/sponsors.yaml`. Each sponsor can have:
 | `size` | `xl`, `lg`, `md`, `sm` or `xs` to override the size the tier gives |
 | `url` | optional link to their website |
 
-Sponsor amounts are never shown on the site, only the tier names.
+Tier names and amounts are never shown on the site. The only sign of a tier is how big the logo is.
 
 ### Add or update a robot
 
@@ -160,7 +160,7 @@ If the team gets a domain like `subzerorobotics.org`:
 ```
 src/
   assets/       images: brand/, gallery/<album>/, news/, sponsors/
-  components/   reusable pieces (header, footer, cards, icons)
+  components/   reusable pieces (header, footer, photo, sponsor logos)
   content/      news posts (Markdown) and photo albums (YAML)
   data/         seasons, sponsors, people, site info
   layouts/      page wrapper (SEO tags, header, footer)
@@ -172,7 +172,14 @@ public/         files copied as-is (favicons, social share image)
 scripts/        optimize-images.mjs
 ```
 
-Colors, fonts and spacing are CSS variables at the top of `src/styles/global.css`.
+Colors, fonts and spacing are CSS variables at the top of `src/styles/global.css`. The dark mode colors are right below the light ones, so change both.
+
+### Keeping the look
+
+- The site opens in light or dark mode to match the visitor's device. The button at the top right switches it. Check both before you publish a design change.
+- Blue `#2E388F` and gray `#A7A9AC` come from the team logo. The icicles come from our shirts, and the big white numbers come from the robot's bumpers. Use the bumper numbers for 5690 only, not for years or headings.
+- Show photos whole and give them a caption. Don't darken them or put text on top.
+- Write plainly: what happened, where and when. Skip slogans.
 
 ---
 

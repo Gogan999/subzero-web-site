@@ -107,16 +107,15 @@ Edit `src/data/sponsors.yaml`. Each sponsor can have:
 | Field | What it does |
 | --- | --- |
 | `status` | `current` (shown on the sponsor wall) or `past` (thank-you list) |
-| `tier` | `dynasty` ($5,000+), `diamond` ($2,500+), `platinum` ($1,000+), `gold` ($500+), `silver` (up to $499). Bigger tiers are shown bigger and first. Leave it out for in-kind partners. |
+| `size` | how big the logo is: `xl`, `lg`, `md`, `sm` or `xs` (default: `md`). Bigger logos come first. |
 | `logo` | an image file in `src/assets/sponsors/` (e.g. `gene-haas.png`) |
 | `display` | `logo`, `name` or `both` (default: logo if there is one, otherwise the name) |
-| `size` | `xl`, `lg`, `md`, `sm` or `xs` to override the size the tier gives |
 | `dark` | what the logo looks like in dark mode. Leave it out and the site turns the logo white. `color` keeps its own colors, for a logo that already reads well on black. A second file name from `src/assets/sponsors/` shows that file instead. |
 | `url` | optional link to their website |
 
 A new sponsor needs only one logo file, a PNG with a see-through background or any image on white. In dark mode the site makes it white, like the logos on our robot, so look at the Sponsors page in both modes.
 
-Tier names and amounts are never shown on the site. The only sign of a tier is how big the logo is.
+Never write a sponsor's level or amount in that file or anywhere else in the repository, because it's public. The only sign of a level is how big the logo is.
 
 ### Add or update a robot
 

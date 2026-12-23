@@ -1,8 +1,8 @@
 ---
-import { getSponsorGroups } from '../lib/sponsors';
+import { getSponsorWall } from '../lib/sponsors';
 import SponsorLogo from './SponsorLogo.astro';
 
-const sponsors = (await getSponsorGroups()).flatMap((g) => g.sponsors);
+const sponsors = await getSponsorWall();
 ---
 
 <ul role="list">

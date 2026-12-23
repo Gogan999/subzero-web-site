@@ -1,10 +1,10 @@
 # Sponsors and partners.
 #
+# Anyone can read this file, so never write a sponsor's level or amount in it.
+#
 # status:  current = this season's partners (shown big), past = thank-you list
-# tier:    dynasty ($5,000+) · diamond ($2,500+) · platinum ($1,000+) · gold ($500+) · silver (up to $499)
-#          Leave it out for in-kind partners (they're listed under "Partners").
+# size:    xl | lg | md | sm | xs   how big the logo is (default: md). Bigger logos come first.
 # display: logo | name | both   (default: logo if there's one, otherwise name)
-# size:    xl | lg | md | sm    (optional; normally set by the tier)
 # logo:    image file in src/assets/sponsors/ (e.g. "gene-haas.png")
 # dark:    optional. In dark mode a logo turns white by itself, like the ones on our robot.
 #          Use "color" if its own colors read well on a dark page, or name a second image file.
@@ -14,85 +14,85 @@
 - id: gene-haas-foundation
   name: "Gene Haas Foundation"
   status: current
-  tier: diamond
+  size: lg
   logo: gene-haas.png
   dark: color
   url: "https://www.ghaasfoundation.org/"
 - id: irving-community-club
   name: "Irving Community Club"
   status: current
-  tier: diamond
+  size: lg
   logo: irving-community-club.png
   dark: color
 - id: mont-du-lac
   name: "Mont du Lac"
   status: current
-  tier: platinum
+  size: md
   logo: mont-du-lac.png
   url: "https://www.montdulac.com/"
 - id: cirrus-design
   name: "Cirrus Design Corporation"
   status: current
-  tier: platinum
+  size: md
   logo: cirrus.png
   url: "https://cirrusaircraft.com/"
 - id: minnesota-power-foundation
   name: "Minnesota Power Foundation"
   status: current
-  tier: platinum
+  size: md
   logo: minnesota-power.png
   url: "https://www.mnpower.com/"
 - id: essentia-health
   name: "Essentia Health"
   status: current
-  tier: platinum
+  size: md
   logo: essentia-health.png
   url: "https://www.essentiahealth.org/"
 - id: millers-roofing
   name: "J.C.S. Miller's Roofing"
   status: current
-  tier: gold
+  size: sm
   logo: millers-roofing.png
   dark: color
 - id: usg
   name: "USG"
   status: current
-  tier: gold
+  size: sm
   logo: usg.png
 - id: van-meter
   name: "Van Meter"
   status: current
-  tier: gold
+  size: sm
   logo: van-meter.jpg
 - id: buffalo-house
   name: "The Buffalo House"
   status: current
-  tier: silver
+  size: xs
   logo: buffalo-house.png
   dark: color
 - id: community-memorial-hospital
   name: "Community Memorial Hospital"
   status: current
-  tier: silver
+  size: xs
   logo: community-memorial-hospital.jpg
 - id: avidxchange
   name: "AvidXchange"
   status: current
-  tier: silver
+  size: xs
 - id: northwoods-credit-union
   name: "Northwoods Credit Union"
   status: current
-  tier: silver
+  size: xs
   logo: northwoods-credit-union.png
 - id: daugherty-appliance
   name: "Daugherty Appliance Sales"
   status: current
-  tier: silver
+  size: xs
   logo: daugherty-appliance.png
 - id: national-bank-of-commerce
   name: "National Bank of Commerce"
   status: current
-  tier: silver
+  size: xs
   logo: national-bank-of-commerce.png
 - id: esko-public-schools
   name: "Esko Public Schools"

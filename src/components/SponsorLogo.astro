@@ -6,7 +6,7 @@ interface Props {
   sponsor: Sponsor;
 }
 const { sponsor } = Astro.props;
-// Size is the only thing that shows a sponsor's level. Never print the level or the amount.
+// Size is the only sign of how much a sponsor gives. Never write a level or an amount, not even in the data file.
 const heights = { xl: 128, lg: 96, md: 74, sm: 56, xs: 44 };
 const h = heights[sponsor.size];
 const Tag = sponsor.url ? 'a' : 'span';

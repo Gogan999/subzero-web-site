@@ -71,7 +71,7 @@ const robots = defineCollection({
   }),
 });
 
-// Sponsors: show a name, a logo, or both, sized by tier (or an explicit size).
+// Sponsors: show a name, a logo, or both, in one of five sizes.
 const sponsors = defineCollection({
   loader: file('./src/data/sponsors.yaml'),
   schema: z.object({
@@ -81,8 +81,9 @@ const sponsors = defineCollection({
     logo: z.string().optional(),
     dark: z.string().optional(),
     display: z.enum(['logo', 'name', 'both']).optional(),
-    tier: z.enum(['dynasty', 'diamond', 'platinum', 'gold', 'silver']).optional(),
-    size: z.enum(['xl', 'lg', 'md', 'sm']).optional(),
+    size: z.enum(['xl', 'lg', 'md', 'sm', 'xs']).default('md'),
+    // The file is public, so a level written there stops the build.
+    tier: z.undefined({ error: 'Use size (xl, lg, md, sm or xs) instead. Sponsor levels stay out of this public file.' }).optional(),
   }),
 });
 

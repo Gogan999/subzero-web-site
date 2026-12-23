@@ -25,7 +25,7 @@ This website and this repository are both public. Anyone can see them, and old v
 
 **Run `npm run images` on every new photo**, including small ones. It removes the GPS location phones save inside photos.
 
-Photos waiting for permission are in [`photos-on-hold/`](photos-on-hold/README.md). Nothing in that folder is used on the site.
+Photos that can't be shown yet are in [`photos-on-hold/`](photos-on-hold/README.md). Nothing in that folder is used on the site.
 
 ---
 
@@ -167,7 +167,7 @@ src/
   lib/          small helpers
   pages/        one file per page; folders become URLs
   styles/       global.css (colors, fonts, spacing)
-photos-on-hold/ photos that are not on the site (waiting for permission)
+photos-on-hold/ photos that are not on the site
 public/         files copied as-is (favicons, social share image)
 scripts/        optimize-images.mjs
 ```

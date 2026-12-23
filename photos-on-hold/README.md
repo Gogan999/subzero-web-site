@@ -6,7 +6,7 @@ This repository is public, so anyone browsing GitHub can still open them here. T
 
 | Folder | Why the photos are here |
 | --- | --- |
-| `young-children/` | A young child can be recognized (LEGO camp, FLL teams, Huskies night, Esko Fun Days, STEM kits). They need a parent or guardian's permission. |
+| `young-children/` | A young child can be recognized and nobody has confirmed permission yet. Empty since December 2026, when a coach confirmed permission for the 30 photos that were here. Make the folder again if you need it. |
 | `names-or-numbers/` | You can read a name on clothing, a name tag, a sign or a whiteboard, a personal phone number or account name, or the amount on a sponsor's check. |
 
 ## Putting a photo back

@@ -98,7 +98,7 @@ The URL drops the date: `2027-03-08-lake-superior-recap.md` becomes `/news/lake-
 
 Open `src/data/seasons.yaml`, copy the top entry, paste it above, and update it. Official results are at `https://frc-events.firstinspires.org/<year>/team/5690`. The History page, the totals on it, and the results on the home page update automatically.
 
-Add `album: <album-id>` to link a photo album. The `summary` only shows on the History page if a season has no events.
+Add `album: <album-id>` to link a photo album, and `photo: 05.jpg` to show a photo from that album on the home page during the season. The `summary` only shows on the History page if a season has no events.
 
 ### Update sponsors
 

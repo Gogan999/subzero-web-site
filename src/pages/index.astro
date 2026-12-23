@@ -3,6 +3,7 @@ import Photo from '../components/Photo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 import { formatDate, getNews, getRobots, getSeasons, getTeamStats } from '../lib/content';
+import { getAlbums } from '../lib/gallery';
 import { getSponsors } from '../lib/sponsors';
 import { withBase } from '../lib/url';
 
@@ -15,6 +16,11 @@ const [season] = await getSeasons();
 const posts = (await getNews()).slice(0, 4);
 const sponsors = (await getSponsors('current')).map((s) => s.name).sort((a, b) => a.localeCompare(b));
 const robotName = robot.name ?? `our ${robot.year} robot`;
+// The season's own photo if seasons.yaml names one, otherwise the robot's.
+const album = (await getAlbums()).find((a) => a.id === season.data.album);
+const seasonPhoto = album?.photos.find((p) => p.file === season.data.photo);
+const photo = seasonPhoto?.image ?? robot.image;
+const caption = seasonPhoto?.caption ?? `${robotName} in ${robot.year}`;
 const awardsAt = (event: string) =>
   season.data.awards.filter((a) => a.event === event).map((a) => a.name.replace(/ sponsored by .*/, ''));
 ---
@@ -66,7 +72,7 @@ const awardsAt = (event: string) =>
           look at <a href={withBase('/robots/')}>every robot we have built</a>.
         </p>
       </div>
-      {robot.image && <Photo src={robot.image} alt={`${robotName}, a robot with blue 5690 bumpers, on its cart in the pit`} caption={`${robotName} in our pit, ${robot.year}`} sizes="(min-width: 900px) 640px, 100vw" />}
+      {photo && <Photo src={photo} alt={caption} caption={caption} sizes="(min-width: 900px) 640px, 100vw" />}
     </section>
 
     <section class="news">

@@ -150,11 +150,11 @@ const links = (r: Robot) =>
     margin-top: clamp(48px, 5vw, 68px);
   }
   .older article {
-    flex: var(--r) 1 calc(var(--r) * 270px);
-    max-width: calc(var(--r) * 430px);
+    flex: var(--r) 1 0;
+    min-width: 40%; /* two in a row */
   }
   .older article:nth-child(n + 5) {
-    flex-basis: calc(var(--r) * 200px);
+    min-width: 26%; /* then three */
   }
   .older img {
     width: 100%;
@@ -185,7 +185,7 @@ const links = (r: Robot) =>
     }
     .older article,
     .older article:nth-child(n + 5) {
-      flex-basis: 100%;
+      min-width: 100%;
     }
   }
 </style>

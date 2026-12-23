@@ -9,6 +9,7 @@
   robot: "DAKOTA"
   summary: "Two regionals, two playoff runs, and a Creativity Award at our home event."
   album: "2026-season-highlights"
+  photo: "16.jpg" # a photo from that album for the home page
   events:
     - name: "Lake Superior Regional"
       location: "Duluth, MN"

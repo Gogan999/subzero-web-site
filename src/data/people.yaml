@@ -1,34 +1,30 @@
 # Coaches, mentors and consultants.
 # group: coach | mentor | consultant
-# `focus` = what they help with on the team; `job` = their day job (optional).
+# `focus` = what they help with on the team.
+# Adults only. Don't list employers, job titles or personal contact details.
 
 - id: Logan-Mills
   name: "Logan Mills"
   group: coach
   focus: "Design/Fabrication, Programming, Electrical"
-  job: "Designer at Cirrus Aircraft"
 - id: Lexxy-Napper
   name: "Lexxy Napper"
   group: coach
   focus: "Design/Fabrication, Electrical"
-  job: "Designer at Cirrus Aircraft"
 
 - id: laura-zimny
   name: "Laura Zimny"
   group: mentor
   focus: "Strategy, Team Operations"
-  job: "Chemistry/Physical Science, Esko Public Schools"
   note: "2025 Woodie Flowers Finalist"
 - id: jerry-frederick
   name: "Jerry Frederick"
   group: mentor
   focus: "Fabrication"
-  job: "Electronic Technician Senior, Minnesota Power"
 - id: alec-habig
   name: "Alec Habig"
   group: mentor
   focus: "Programming, Fabrication"
-  job: "Physics Professor, University of Minnesota Duluth"
 - id: scott-thompson
   name: "Scott Thompson"
   group: mentor
@@ -41,4 +37,3 @@
   name: "Levi Belland"
   group: mentor
   focus: "Programming"
-  job: "Lumyn Labs, Rip Saw Robotics"

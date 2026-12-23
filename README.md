@@ -10,6 +10,25 @@ Most updates are just editing a text file. You don't need to know how to code.
 
 ---
 
+## Before you post: protect our students
+
+This website and this repository are both public. Anyone can see them, and old versions stay in the history.
+
+**Never post:**
+
+- **Student names.** Not in news posts, captions, alt text, file names or page addresses, and not in commit messages. This includes former students, FLL team members, campers and anyone's children. Write "a second-year programmer" or "our driver" instead. If you can't tell whether someone was a student, leave the name out.
+- **Personal emails, phone numbers or home addresses.** The only email on this site is subzerorobotics@esko.k12.mn.us.
+- **Photos of young kids without permission.** That means camps, FLL teams, community nights and school visits. Get a parent or guardian's written permission first.
+- **Employers or job titles** of coaches and mentors. List a name and what they help with.
+
+**Look closely at every photo.** Crop it or leave it out if you can read a student's name (hoodies, jacket sleeves, name tags, whiteboards, certificates), a license plate, or the amount on a sponsor's check.
+
+**Run `npm run images` on every new photo**, including small ones. It removes the GPS location phones save inside photos.
+
+Photos waiting for permission are in [`photos-on-hold/`](photos-on-hold/README.md). Nothing in that folder is used on the site.
+
+---
+
 ## Quick reference: where things live
 
 | I want to… | Edit this |
@@ -20,8 +39,9 @@ Most updates are just editing a text file. You don't need to know how to code.
 | Update sponsors | `src/data/sponsors.yaml` + logos in `src/assets/sponsors/` |
 | Add a robot | `src/data/robots.yaml` + photo in `src/assets/robots/` |
 | Update coaches & mentors | `src/data/people.yaml` |
-| Change emails, address, social links | `src/data/site.ts` |
+| Change the team email, address, social links | `src/data/site.ts` |
 | Change departments or core values | `src/data/subteams.ts` |
+| Put a held photo back | Move it from `photos-on-hold/` to `src/assets/gallery/<album>/` |
 | Change page text | `src/pages/*.astro` (e.g. `about.astro`) |
 
 You can make all of these edits right on GitHub.com: open the file, click the ✏️ pencil, edit, then **Commit changes**. The site updates a minute or two later.
@@ -45,7 +65,7 @@ You can make all of these edits right on GitHub.com: open the file, click the �
    tags: ["2027 Season", "Competition"]
    ---
 
-   Write the article here. Use **bold**, *italics*, ## headings and [links](/history/).
+   Write the article here. Don't name students. Use **bold**, *italics*, ## headings and [links](/history/).
 
    ![Describe the photo](../../assets/news/another-photo.jpg)
    ```
@@ -58,8 +78,9 @@ The URL drops the date: `2027-03-08-lake-superior-recap.md` becomes `/news/lake-
 
 1. Download the photos you want from Drive. Pick the best 10–20: quality beats quantity.
 2. Make a folder `src/assets/gallery/2027-lake-superior-regional/` and put the photos in it. Photos show up in file-name order, so `01.jpg`, `02.jpg`, … works well.
-3. Shrink them so the repo stays small: `npm run images` (or ask someone with Node installed). This resizes big phone photos, rotates them upright, and strips GPS location data.
-4. Create `src/content/albums/2027-lake-superior-regional.yaml`. The file name must match the folder name:
+3. Check each photo against [the rules above](#before-you-post-protect-our-students).
+4. Clean them with `npm run images` (or ask someone with Node installed) **before** you commit. It removes GPS location and other hidden data from every photo, turns them upright, and shrinks the big ones.
+5. Create `src/content/albums/2027-lake-superior-regional.yaml`. The file name must match the folder name:
 
    ```yaml
    title: "2027 Lake Superior Regional"
@@ -109,7 +130,7 @@ npm install        # first time only
 npm run dev        # live preview at http://localhost:4321/subzero-web-site/
 npm run check      # check for mistakes (bad dates, missing fields, broken images, ...)
 npm run build      # build the final site into dist/
-npm run images     # shrink large photos in src/assets
+npm run images     # remove location data from photos in src/assets and shrink large ones
 ```
 
 If you make a mistake in a data file (like a misspelled field or a missing image), `npm run check` and the build will tell you exactly which file and line.
@@ -146,11 +167,12 @@ src/
   lib/          small helpers
   pages/        one file per page; folders become URLs
   styles/       global.css (colors, fonts, spacing)
+photos-on-hold/ photos that are not on the site (waiting for permission)
 public/         files copied as-is (favicons, social share image)
 scripts/        optimize-images.mjs
 ```
 
-Colors, fonts and spacing are CSS variables at the top of `src/styles/global.css`. Light and dark mode follow each visitor's device setting.
+Colors, fonts and spacing are CSS variables at the top of `src/styles/global.css`.
 
 ---
 

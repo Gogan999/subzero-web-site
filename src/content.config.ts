@@ -91,7 +91,6 @@ const people = defineCollection({
     name: z.string(),
     group: z.enum(['coach', 'mentor', 'consultant']),
     focus: z.string().optional(),
-    job: z.string().optional(),
     note: z.string().optional(),
   }),
 });

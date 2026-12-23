@@ -1,15 +1,18 @@
 ---
 import PageHeader from '../components/PageHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
 
 import headerPhoto from '../assets/brand/team-photo.jpg';
+
+const coaches = (await getCollection('people')).filter((p) => p.data.group === 'coach').map((p) => p.data.name);
 ---
 
 <BaseLayout
   title="Contact"
-  description="Contact SubZero Robotics, FRC Team 5690 in Esko, Minnesota: email the team or coaches, follow us on social media, or learn how to join."
+  description="Contact SubZero Robotics, FRC Team 5690 in Esko, Minnesota: email the team, follow us on social media, or learn how to join."
 >
   <PageHeader
     image={headerPhoto}
@@ -24,15 +27,6 @@ import headerPhoto from '../assets/brand/team-photo.jpg';
         <p class="muted">General questions, sponsorships and event requests.</p>
         <p class="value">{site.email}</p>
       </a>
-      {
-        site.coaches.map((c) => (
-          <a class="contact-card" href={`mailto:${c.email}`}>
-            <h2>Coach {c.name}</h2>
-            <p class="muted">Reach a head coach directly.</p>
-            <p class="value">{c.email}</p>
-          </a>
-        ))
-      }
       <a class="contact-card" href={site.social.facebook} rel="noopener" target="_blank">
         <h2>Facebook</h2>
         <p class="muted">Event updates, photos and match results.</p>
@@ -62,7 +56,7 @@ import headerPhoto from '../assets/brand/team-photo.jpg';
         </p>
         <p>
           Builders, coders, artists, writers, planners, photographers and future business leaders all have a place on
-          the team. Talk to {site.coaches.map((c) => `Coach ${c.name.split(' ').at(-1)}`).join(' or ')} at school, or
+          the team. Talk to {coaches.map((name) => `Coach ${name.split(' ').at(-1)}`).join(' or ')} at school, or
           email the team to find out when the next meeting is.
         </p>
         <div class="btn-row">

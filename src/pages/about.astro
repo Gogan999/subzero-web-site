@@ -63,8 +63,10 @@ const groups = [
 
     <section id="departments" class="departments">
       <div>
-      <h2>Departments</h2>
-      <p>Every student joins a department, and everyone helps out at competitions.</p>
+        <h2>Departments</h2>
+        <p>Every student joins a department, and everyone helps out at competitions.</p>
+      </div>
+      <Photo src={routerPhoto} alt="A student running the CNC router in the school shop" caption="Cutting parts on the CNC router, 2026" sizes="(min-width: 961px) 300px, (min-width: 641px) 260px, 100vw" />
       <table>
         <tbody>
           {
@@ -77,8 +79,6 @@ const groups = [
           }
         </tbody>
       </table>
-      </div>
-      <Photo src={routerPhoto} alt="A student running the CNC router in the school shop" caption="Cutting parts on the CNC router, 2026" sizes="(min-width: 860px) 330px, 80vw" />
     </section>
 
     <section id="mentors">
@@ -121,7 +121,7 @@ const groups = [
           ))
         }
       </div>
-      <Photo src={pitPhoto} alt="Five students in snowflake blazers under the pit banner, which lists the eight core values" caption="Our pit at a 2026 regional" sizes="(min-width: 1230px) 1160px, 100vw" />
+      <Photo src={pitPhoto} alt="Five students in snowflake blazers under the pit banner, which lists the eight core values" caption="Our pit at a 2026 regional" sizes="(min-width: 960px) 900px, 100vw" class="pit" />
     </section>
   </div>
 </BaseLayout>
@@ -134,7 +134,7 @@ const groups = [
     align-items: start;
   }
   section {
-    margin-top: clamp(48px, 6vw, 80px);
+    margin-top: var(--section);
   }
   p {
     max-width: 62ch;
@@ -142,17 +142,26 @@ const groups = [
   .departments {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 28px clamp(28px, 5vw, 72px);
-    align-items: end;
+    gap: 1em clamp(28px, 5vw, 72px);
+    align-items: start;
   }
+  /* The table and the photo beside it start at the same line. */
   .departments table {
-    margin: 0;
+    grid-area: 2 / 1;
+  }
+  .departments > :global(figure) {
+    grid-area: 2 / 2;
+  }
+  .departments td {
+    text-wrap: pretty;
   }
   table {
     width: 100%;
     max-width: 900px;
     border-collapse: collapse;
-    margin-bottom: 28px;
+  }
+  table + table {
+    margin-top: var(--block);
   }
   caption {
     text-align: left;
@@ -176,29 +185,63 @@ const groups = [
     font-weight: 650;
   }
   .values {
-    columns: 2;
-    column-gap: clamp(28px, 5vw, 72px);
-    margin-bottom: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55em clamp(28px, 5vw, 72px);
+    margin-bottom: var(--block);
   }
   .values p {
-    break-inside: avoid;
-    margin-bottom: 0.55em;
+    margin: 0;
+  }
+  /* As wide as the tables. Any wider and it wouldn't fit on a laptop screen. */
+  section :global(.pit) {
+    max-width: 900px;
   }
   @media (max-width: 860px) {
-    .story,
-    .departments {
+    .story {
       grid-template-columns: 1fr;
     }
+  }
+  @media (max-width: 960px) {
+    /* The rows of the table go around the photo. */
+    .departments {
+      display: flow-root;
+    }
+    .departments > div {
+      margin-bottom: 1em;
+    }
     .departments > :global(figure) {
-      max-width: 330px;
+      float: right;
+      width: 260px;
+      margin: 0 0 var(--block) var(--block);
+    }
+    .departments table,
+    .departments tbody {
+      display: contents;
+    }
+    .departments tr {
+      display: grid;
+      grid-template-columns: 12rem 1fr;
+      border-top: 1px solid var(--rule);
+    }
+    .departments :is(th, td) {
+      border: 0;
     }
   }
   @media (max-width: 640px) {
     .values {
-      columns: 1;
+      grid-template-columns: 1fr;
+    }
+    .departments > :global(figure) {
+      float: none;
+      width: auto;
+      margin-left: 0;
     }
   }
   @media (max-width: 560px) {
+    .departments tr {
+      display: block;
+    }
     th,
     td {
       display: block;

@@ -6,14 +6,15 @@
 // Every photo, big or small:
 //   • has its hidden data removed (GPS location, camera details, date, owner name)
 //   • is turned upright
-// Photos larger than 1600px or 450 KB are also shrunk. Photos that are already
-// clean and small are left alone, so it's safe to run any time.
+// Photos larger than 1600px or 450 KB are also shrunk. The team photo in brand/ can be
+// 2400px because it fills the home page. Photos that are already clean and small are
+// left alone, so it's safe to run any time.
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { extname, join, relative } from 'node:path';
+import { basename, dirname, extname, join, relative } from 'node:path';
 import sharp from 'sharp';
 
-const MAX_EDGE = 1600;
+const maxEdge = (file) => (basename(dirname(file)) === 'brand' ? 2400 : 1600);
 const MAX_BYTES = 450 * 1024;
 const root = process.argv[2] ?? 'src/assets';
 const exts = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
@@ -43,7 +44,8 @@ let saved = 0;
 for await (const file of walk(root)) {
   const input = await readFile(file);
   const meta = await sharp(input).metadata();
-  const tooBig = Math.max(meta.width ?? 0, meta.height ?? 0) > MAX_EDGE;
+  const edge = maxEdge(file);
+  const tooBig = Math.max(meta.width ?? 0, meta.height ?? 0) > edge;
   const tooHeavy = input.length > MAX_BYTES;
   const hidden = hasHiddenData(meta);
   if (!tooBig && !tooHeavy && !hidden) continue;
@@ -52,7 +54,7 @@ for await (const file of walk(root)) {
   // "which way is up" note first so the photo doesn't end up sideways.
   const img = sharp(input)
     .rotate()
-    .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true });
+    .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true });
   const output = await encode(img, file, tooBig || tooHeavy ? 80 : 90).toBuffer();
 
   // A file that is only heavy isn't worth re-saving if it doesn't get smaller.

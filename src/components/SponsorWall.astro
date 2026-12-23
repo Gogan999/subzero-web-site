@@ -25,10 +25,4 @@ const sponsors = (await getSponsorGroups()).flatMap((g) => g.sponsors);
   li {
     max-width: 100%;
   }
-  /* Most logos have black lettering, so in dark mode they sit on a white sheet. */
-  :global([data-theme='dark']) ul {
-    padding: clamp(18px, 3vw, 36px);
-    background: #fff;
-    border-radius: calc(var(--round) * 1.4);
-  }
 </style>

@@ -39,8 +39,10 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
         </p>
         <p><a href={album('2016-esko-fun-days')}>Fun Days photos</a></p>
       </div>
-      <Photo src={floatBanners} alt="The float from behind, with three blue FIRST award banners on it" caption="We hung our award banners on the back." sizes="(min-width: 800px) 300px, 50vw" />
-      <Photo src={fringe} alt="Two students wearing the float's blue and silver fringe as skirts" caption="Getting ready to put on the fringe." sizes="(min-width: 800px) 420px, 100vw" />
+      <div class="photos">
+        <Photo src={floatBanners} alt="The float from behind, with three blue FIRST award banners on it" caption="We hung our award banners on the back." sizes="(min-width: 1001px) 270px, (min-width: 701px) 35vw, 100vw" />
+        <Photo src={fringe} alt="Two students wearing the float's blue and silver fringe as skirts" caption="Getting ready to put on the fringe." sizes="(min-width: 1001px) 490px, (min-width: 701px) 62vw, 100vw" />
+      </div>
     </section>
 
     <section class="kits">
@@ -58,9 +60,9 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
     <section class="lego">
       <h2>LEGO camp and LEGO League</h2>
       <div class="photos">
-      <Photo src={campShirt} alt="Blue shirt that reads SubZero's Thawed Out Summer Camp" sizes="(min-width: 800px) 560px, 100vw" />
-      <Photo src={fllShirt} alt="Blue shirt with an igloo built out of LEGO bricks and the words Esko FLL" sizes="(min-width: 800px) 270px, 50vw" />
-      <Photo src={fllRobot} alt="A LEGO robot carrying a small box across a practice table" sizes="(min-width: 800px) 210px, 50vw" />
+        <Photo src={campShirt} alt="Blue shirt that reads SubZero's Thawed Out Summer Camp" sizes="(min-width: 1232px) 600px, (min-width: 701px) 52vw, 100vw" />
+        <Photo src={fllShirt} alt="Blue shirt with an igloo built out of LEGO bricks and the words Esko FLL" sizes="(min-width: 1232px) 320px, (min-width: 701px) 28vw, 58vw" />
+        <Photo src={fllRobot} alt="A LEGO robot carrying a small box across a practice table" sizes="(min-width: 1232px) 230px, (min-width: 701px) 20vw, 42vw" />
       </div>
       <div class="text">
         <p>
@@ -76,7 +78,7 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
     </section>
 
     <section class="teach">
-      <Photo src={workshop} alt="Two students speaking at a podium, one from the TopperBots and one from SubZero" caption="Kickoff workshop with the TopperBots, 2018" sizes="(min-width: 900px) 520px, 100vw" />
+      <Photo src={workshop} alt="Two students speaking at a podium, one from the TopperBots and one from SubZero" caption="Kickoff workshop with the TopperBots, 2018" sizes="(min-width: 1001px) 520px, (min-width: 701px) 47vw, 100vw" />
       <div>
         <h2>Working with other teams</h2>
         <p>
@@ -88,7 +90,7 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
           In 2016 two of our alumni went to St. Cloud State's JUMPSTART workshop to explain how we reached the FIRST
           Championship in our second year. <a href={album('2016-jumpstart')}>JUMPSTART photos</a>
         </p>
-        <Photo src={jumpstart} alt="Two SubZero alumni giving a talk next to a projector screen" sizes="(min-width: 900px) 360px, 70vw" class="inset" />
+        <Photo src={jumpstart} alt="Two SubZero alumni giving a talk next to a projector screen" sizes="(min-width: 1001px) 360px, (min-width: 701px) 52vw, 100vw" class="inset" />
       </div>
     </section>
 
@@ -120,21 +122,24 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
   section {
     display: grid;
     gap: 20px clamp(20px, 3vw, 40px);
-    margin-block: clamp(40px, 5vw, 64px);
+    margin-block: var(--section);
   }
   section h2 {
     margin-bottom: 0.4em;
   }
-  section p:last-child {
-    margin-bottom: 0;
-  }
   .parade {
-    margin-top: 28px;
-    grid-template-columns: 1fr 300px 420px;
+    margin-top: var(--block);
+    grid-template-columns: 1fr 760px;
     align-items: start;
   }
+  /* A strip of wall is trimmed off the top, so the whole photo fits on a laptop screen. */
   .parade :global(.main) {
     grid-column: 1 / -1;
+  }
+  .parade :global(.main img) {
+    aspect-ratio: 1.93;
+    object-fit: cover;
+    object-position: bottom;
   }
   .kits {
     grid-template-columns: 1fr minmax(0, 740px);
@@ -160,7 +165,7 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
   }
   .teach :global(.inset) {
     max-width: 360px;
-    margin-top: 20px;
+    margin-top: var(--block);
   }
   .ballpark {
     grid-template-columns: minmax(0, 560px) 1fr;
@@ -170,21 +175,38 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
     margin-top: 0.4em;
   }
   @media (max-width: 1000px) {
-    .parade {
-      grid-template-columns: 5fr 7fr;
-    }
-    .parade > div {
-      grid-column: 1 / -1;
-    }
+    .parade,
     .kits,
     .teach,
     .ballpark {
       grid-template-columns: 1fr;
     }
   }
+  /* On tablets the two photos share a row, and their height. */
+  @media (min-width: 701px) and (max-width: 1000px) {
+    .teach {
+      grid-template-columns: 1.501fr 1.661fr;
+      gap: 20px 14px;
+    }
+    .teach > div {
+      display: contents;
+    }
+    .teach :global(.inset) {
+      grid-area: 1 / 2;
+      max-width: none;
+      margin: 0;
+    }
+    .teach :is(h2, p) {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+  }
   @media (max-width: 700px) {
     .photos :global(figure:first-child) {
       flex-basis: 100%;
+    }
+    .teach :global(.inset) {
+      max-width: none;
     }
   }
 </style>

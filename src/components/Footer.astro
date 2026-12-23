@@ -28,7 +28,7 @@ const year = new Date().getFullYear();
 <style>
   footer {
     background: var(--blue);
-    color: #fff;
+    color: var(--white);
     padding-bottom: 28px;
   }
   .wrap {
@@ -54,7 +54,7 @@ const year = new Date().getFullYear();
     margin: 0;
   }
   a {
-    color: #fff;
+    color: var(--white);
   }
   .legal {
     grid-column: 1 / -1;
@@ -62,7 +62,14 @@ const year = new Date().getFullYear();
     font-size: 0.85rem;
   }
   :focus-visible {
-    outline-color: #fff;
+    outline-color: var(--white);
+  }
+  @media print {
+    footer,
+    a {
+      background: none;
+      color: var(--ink);
+    }
   }
   @media (max-width: 640px) {
     .wrap {

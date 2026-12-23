@@ -89,7 +89,8 @@ const awardsAt = (event: string) =>
           }
         </ul>
         <p><a href={withBase('/news/')}>Older news</a></p>
-
+      </div>
+      <div class="join">
         <h2>Joining the team</h2>
         <p class="text">
           Any Esko High School student in grades 9–12 can join. You don't need any experience.
@@ -97,7 +98,7 @@ const awardsAt = (event: string) =>
           <a href={withBase('/contact/#join')}>find out how to join</a>.
         </p>
       </div>
-      <Photo src={bumperPhoto} alt="A student at a workbench with one red and one blue robot bumper, both numbered 5690" caption="Making bumpers in the shop, 2026" sizes="(min-width: 860px) 380px, 100vw" />
+      <Photo src={bumperPhoto} alt="A student at a workbench with one red and one blue robot bumper, both numbered 5690" caption="Making bumpers in the shop, 2026" sizes="(min-width: 861px) 380px, (min-width: 641px) 280px, 100vw" />
     </section>
 
     <p class="sponsors">
@@ -109,22 +110,21 @@ const awardsAt = (event: string) =>
 
 <style>
   .team {
-    padding-top: clamp(20px, 3vw, 36px);
+    padding-top: var(--block);
   }
   .front {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    align-items: stretch;
+    align-items: center;
     padding-top: 16px;
   }
   .front .bumper {
-    display: grid;
-    place-items: center;
+    text-align: center;
     font-size: clamp(5rem, 13vw, 10.5rem);
     padding: 0.08em 0.32em 0.05em;
   }
   .gap {
-    padding: clamp(10px, 1.4vw, 18px) clamp(18px, 3vw, 40px);
+    padding-inline: clamp(18px, 3vw, 40px);
   }
   .gap h1 {
     margin-bottom: 0.25em;
@@ -148,6 +148,9 @@ const awardsAt = (event: string) =>
     }
   }
 
+  .page {
+    padding-top: var(--section);
+  }
   .season {
     display: grid;
     grid-template-columns: 5fr 7fr;
@@ -179,10 +182,13 @@ const awardsAt = (event: string) =>
   }
 
   .news {
-    margin-top: clamp(48px, 6vw, 80px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: 32px clamp(28px, 5vw, 72px);
+    grid-template: auto 1fr / minmax(0, 1fr) 380px;
+    gap: var(--block) clamp(28px, 5vw, 72px);
+    margin-top: var(--section);
+  }
+  .news > :global(figure) {
+    grid-area: 1 / 2 / 3;
   }
   .news li {
     display: grid;
@@ -201,23 +207,34 @@ const awardsAt = (event: string) =>
     padding-top: 11px;
     border-top: 1px solid var(--rule);
   }
-  .news p + h2 {
-    margin-top: 1.8em;
-  }
   .sponsors {
-    margin: clamp(40px, 5vw, 64px) 0 0;
+    margin-top: var(--section);
     padding-top: 22px;
     border-top: 1px solid var(--rule);
   }
   @media (max-width: 860px) {
-    .season,
+    .season {
+      grid-template-columns: 1fr;
+    }
     .news {
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+    .news > :global(figure) {
+      grid-row: 1;
+    }
+    .join {
+      grid-column: 1 / -1;
+    }
+    .news li {
       grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 700px) {
-    .news li {
-      grid-template-columns: 1fr;
+  @media (max-width: 640px) {
+    .news {
+      display: block;
+    }
+    .news > * + :global(*) {
+      margin-top: var(--block);
     }
   }
 </style>

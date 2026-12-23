@@ -29,25 +29,37 @@ const links = [...nav, { label: 'Contact', href: '/contact/' }];
       </ul>
     </nav>
     <button class="theme" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
-        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+      <svg class="in-light" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"></path>
+      </svg>
+      <svg class="in-dark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.6"></circle>
+        <path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"></path>
       </svg>
     </button>
   </div>
 </header>
 
 <script>
-  // Light and dark mode. The first choice is made in BaseLayout.astro.
-  const root = document.documentElement;
+  // Light and dark mode. A saved choice is put back in BaseLayout.astro, before the page is drawn.
+  type Theme = 'light' | 'dark';
+  const { setTheme } = window as unknown as { setTheme(choice?: Theme): void };
+  const device = matchMedia('(prefers-color-scheme: dark)');
+  const deviceTheme = (): Theme => (device.matches ? 'dark' : 'light');
+  const theme = () => (document.documentElement.dataset.theme as Theme | undefined) ?? deviceTheme();
   const themeButton = document.querySelector<HTMLButtonElement>('.theme')!;
-  const showTheme = () => themeButton.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  const showTheme = () => themeButton.setAttribute('aria-pressed', String(theme() === 'dark'));
   showTheme();
+  device.addEventListener('change', showTheme);
   themeButton.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = theme() === 'dark' ? 'light' : 'dark';
+    // Back to what the device uses: forget the choice, so the site follows the device again.
+    const choice = next === deviceTheme() ? undefined : next;
+    setTheme(choice);
     showTheme();
     try {
-      localStorage.setItem('theme', root.dataset.theme);
+      if (choice) localStorage.setItem('theme', choice);
+      else localStorage.removeItem('theme');
     } catch {}
   });
 
@@ -88,8 +100,11 @@ const links = [...nav, { label: 'Contact', href: '/contact/' }];
     text-decoration: none;
   }
   .brand :global(.logo) {
+    --edge: 0 var(--snow-edge);
     width: 72px;
     height: 72px;
+    filter: drop-shadow(0.75px 0 var(--edge)) drop-shadow(-0.75px 0 var(--edge)) drop-shadow(0 0.75px var(--edge))
+      drop-shadow(0 -0.75px var(--edge));
   }
   ul {
     display: flex;
@@ -117,23 +132,44 @@ const links = [...nav, { label: 'Contact', href: '/contact/' }];
     background: none;
     border: 1.5px solid var(--link);
     border-radius: 999px;
-    padding: 5px 15px;
+    min-height: 44px;
+    padding: 5px 17px;
     cursor: pointer;
   }
   .theme {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-right: -9px;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
     padding: 0;
     color: var(--ink);
     background: none;
     border: 0;
+    border-radius: 999px;
     cursor: pointer;
   }
-  .theme:hover {
-    color: var(--link);
+  .theme svg {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .brand:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* Not on touch screens, where a button would keep this look after a tap. */
+  @media (hover: hover) {
+    .menu:hover {
+      background: var(--link);
+      color: var(--paper);
+    }
+    .theme:hover {
+      color: var(--link);
+    }
   }
   @media (max-width: 1039.98px) {
     .bar {
@@ -169,6 +205,23 @@ const links = [...nav, { label: 'Contact', href: '/contact/' }];
       padding: 12px 0;
       border-top: 1px solid var(--rule);
       font-size: 1.1rem;
+    }
+  }
+  /* The two buttons need JavaScript. Without it the menu is simply open. */
+  @media (scripting: none) {
+    .menu,
+    .theme {
+      display: none;
+    }
+    nav {
+      display: block;
+    }
+  }
+  @media print {
+    .menu,
+    .theme,
+    nav {
+      display: none;
     }
   }
 </style>

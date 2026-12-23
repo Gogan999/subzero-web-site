@@ -47,4 +47,8 @@ export default defineConfig({
   image: {
     layout: 'constrained',
   },
+  // Lets older iPads and Chromebooks use the light-dark() colors in global.css.
+  vite: {
+    build: { cssTarget: ['chrome90', 'edge90', 'firefox90', 'safari14'] },
+  },
 });

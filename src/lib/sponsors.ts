@@ -21,11 +21,16 @@ export async function getSponsors(status: 'current' | 'past' = 'current') {
   return all.map((s) => {
     const tier = tiers.find((t) => t.key === s.data.tier);
     const logo = s.data.logo ? logos[`/src/assets/sponsors/${s.data.logo}`]?.default : undefined;
+    // What dark mode shows: undefined (the logo in white), 'color', or a second file.
+    const dark: ImageMetadata | 'color' | undefined =
+      s.data.dark === 'color' ? 'color' : logos[`/src/assets/sponsors/${s.data.dark}`]?.default;
+    if (s.data.dark && !dark) throw new Error(`sponsors.yaml: "${s.data.dark}" is not in src/assets/sponsors/`);
     const display = logo ? (s.data.display ?? 'logo') : 'name';
     return {
       id: s.id,
       ...s.data,
       logo,
+      dark,
       display,
       size: (s.data.size ?? tier?.size ?? 'md') as Size,
       tierInfo: tier,

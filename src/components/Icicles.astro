@@ -1,35 +1,95 @@
 ---
-// The icicles that hang from the logo on our team shirts, in the page's color.
-// Each one: [left edge, width, length]. They repeat every 760px.
-const icicles = [
-  [6, 26, 34], [30, 20, 20], [52, 34, 62], [84, 18, 26], [112, 28, 44], [150, 22, 22], [178, 38, 74], [212, 20, 38],
-  [244, 24, 24], [276, 32, 54], [306, 18, 20], [336, 26, 36], [372, 40, 66], [408, 20, 30], [440, 24, 48], [476, 20, 22],
-  [502, 34, 58], [534, 18, 26], [566, 28, 40], [604, 36, 78], [638, 20, 32], [668, 24, 24], [700, 30, 50], [732, 18, 26],
+// A soft edge of snow, like the one on our logo, with the icicles from our shirts hanging off it.
+// It is white in both modes. The page shows above the snow and the blue footer shows below it.
+const width = 1240; // then it repeats
+const height = 114;
+const under = 32; // the bottom of the snow
+
+// Top of the snow, as [x, y]. Every other point is a dip.
+const snow = [
+  [0, 18], [60, 5], [114, 16], [172, 8], [216, 15], [316, 3], [388, 17], [446, 8], [494, 16],
+  [596, 4], [668, 18], [726, 7], [778, 15], [872, 3], [938, 17], [1004, 8], [1050, 15], [1150, 4],
 ];
-const top = 8;
-let d = `M0 0V${top}`;
-let x = 0;
-for (const [left, width, length] of icicles) {
-  const mid = left + width / 2;
-  const right = left + width;
-  if (left > x) d += `Q${(x + left) / 2} ${top - 3} ${left} ${top}`;
-  d += `C${left + width * 0.24} ${top + length * 0.2} ${mid - width * 0.13} ${top + length * 0.62} ${mid - 1.4} ${top + length}`;
-  d += `Q${mid} ${top + length + 2.5} ${mid + 1.4} ${top + length}`;
-  d += `C${mid + width * 0.1} ${top + length * 0.6} ${right - width * 0.26} ${top + length * 0.24} ${right} ${top}`;
-  x = right;
+// Icicles, as [x of the tip, length, width at the top].
+const icicles = [
+  [22, 50, 44], [58, 20, 26], [98, 34, 36], [142, 74, 56], [180, 26, 26], [232, 14, 30], [272, 46, 42], [308, 22, 26],
+  [356, 80, 60], [396, 36, 34], [446, 16, 30], [486, 54, 46], [520, 20, 24], [566, 32, 36], [612, 66, 54], [650, 26, 28],
+  [700, 14, 30], [740, 44, 40], [780, 78, 58], [820, 28, 30], [868, 18, 30], [908, 58, 48], [942, 24, 26], [990, 36, 38],
+  [1036, 70, 54], [1072, 20, 26], [1122, 14, 30], [1160, 48, 42], [1200, 30, 32],
+];
+
+type Point = [number, number];
+const count = icicles.length;
+const wrap = (i: number) => (i + count) % count;
+const pt = (...points: Point[]) => points.flat().map((v) => +v.toFixed(1)).join(' ');
+
+// One icicle. The first and last ones are drawn again past the edges, so the pattern repeats without a seam.
+const icicle = (i: number) => {
+  const [x, length, w] = icicles[wrap(i)];
+  return { x: x + Math.floor(i / count) * width, tip: under + length + 1, length, half: w / 2 };
+};
+// Where one side of an icicle leaves its rounded tip. The tip and the side share a straight line, so they can't kink.
+const side = ({ x, tip, length, half }: ReturnType<typeof icicle>, direction: 1 | -1) => {
+  const out = 2 + half * 0.36;
+  const up = length * 0.56 + 1;
+  const round = Math.min(0.45, 2.6 / out);
+  return { bend: [x + direction * out, tip - up] as Point, start: [x + direction * out * round, tip - up * round] as Point };
+};
+// The snow between two icicles isn't quite level.
+const level = (i: number) => under + [0, 3, -1, 4, 1, -2, 2][wrap(i) % 7];
+
+let d = `M0 ${snow[0][1]}`;
+[...snow.slice(1), [width, snow[0][1]]].forEach(([x, y], i) => {
+  const [fromX, fromY] = snow[i];
+  const w = x - fromX;
+  const [a, b] = i % 2 ? [0.58, 0.3] : [0.3, 0.58]; // round bumps, narrower dips
+  d += `C${pt([fromX + w * a, fromY], [x - w * b, y], [x, y])}`;
+});
+let next = icicle(count);
+d += `L${width + 99} ${snow[0][1]}L${pt(side(next, 1).start)}`;
+for (let i = count - 1; i >= -1; i--) {
+  const now = icicle(i);
+  const right = side(next, -1);
+  const left = side(now, 1);
+  let from = next.x - next.half;
+  let to = now.x + now.half;
+  const fromY = level(i);
+  let toY = level(i + 3);
+  // Icicles that are close together meet in one smooth arch.
+  if (from - to < 20) {
+    from = to = (from + to) / 2;
+    toY = fromY;
+  }
+  const middle = (from + to) / 2;
+  d += `Q${pt([next.x, next.tip], right.start)}`;
+  d += `C${pt(right.bend, [from + (next.x - from) * 0.45, fromY], [from, fromY])}`;
+  if (from > to) d += `C${pt([middle, fromY], [middle, toY], [to, toY])}`;
+  d += `C${pt([to - (to - now.x) * 0.45, toY], left.bend, left.start)}`;
+  next = now;
 }
-d += `Q${(x + 760) / 2} ${top - 3} 760 ${top}V0Z`;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="92"><path fill="#fff" d="${d}"/></svg>`;
+d += `L-99 ${snow[0][1]}Z`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><path d="${d}"/></svg>`;
 ---
 
 <div class="icicles" aria-hidden="true" style={`--shape:url("data:image/svg+xml,${encodeURIComponent(svg)}")`}></div>
 
-<style>
+<style define:vars={{ height: `${height}px`, middle: `${under - 8}px` }}>
   .icicles {
-    height: 92px;
+    height: var(--height);
     margin-top: -1px;
-    background: var(--paper);
+    box-shadow: inset 0 var(--middle) var(--paper);
+  }
+  .icicles::before {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--white);
     -webkit-mask: var(--shape) repeat-x center top;
     mask: var(--shape) repeat-x center top;
+  }
+  @media print {
+    .icicles {
+      display: none;
+    }
   }
 </style>

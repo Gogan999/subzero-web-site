@@ -111,7 +111,10 @@ Edit `src/data/sponsors.yaml`. Each sponsor can have:
 | `logo` | an image file in `src/assets/sponsors/` (e.g. `gene-haas.png`) |
 | `display` | `logo`, `name` or `both` (default: logo if there is one, otherwise the name) |
 | `size` | `xl`, `lg`, `md`, `sm` or `xs` to override the size the tier gives |
+| `dark` | what the logo looks like in dark mode. Leave it out and the site turns the logo white. `color` keeps its own colors, for a logo that already reads well on black. A second file name from `src/assets/sponsors/` shows that file instead. |
 | `url` | optional link to their website |
+
+A new sponsor needs only one logo file, a PNG with a see-through background or any image on white. In dark mode the site makes it white, like the logos on our robot, so look at the Sponsors page in both modes.
 
 Tier names and amounts are never shown on the site. The only sign of a tier is how big the logo is.
 
@@ -172,12 +175,14 @@ public/         files copied as-is (favicons, social share image)
 scripts/        optimize-images.mjs
 ```
 
-Colors, fonts and spacing are CSS variables at the top of `src/styles/global.css`. The dark mode colors are right below the light ones, so change both.
+Colors, corners and spacing are in one list at the top of `src/styles/global.css`. Each color is a pair: the light mode color, then the dark mode color. Don't put colors in any other file.
 
 ### Keeping the look
 
 - The site opens in light or dark mode to match the visitor's device. The button at the top right switches it. Check both before you publish a design change.
 - Blue `#2E388F` and gray `#A7A9AC` come from the team logo. The icicles come from our shirts, and the big white numbers come from the robot's bumpers. Use the bumper numbers for 5690 only, not for years or headings.
+- The logo's blue and the white snow and icicles are the same in both modes. Nothing should move or change size when the mode changes.
+- Leave `var(--section)` between sections and `var(--block)` between the parts of one. Photos all have `var(--round)` corners.
 - Show photos whole and give them a caption. Don't darken them or put text on top.
 - Write plainly: what happened, where and when. Skip slogans.
 

@@ -8,6 +8,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
+import styles from '../styles/global.css?raw';
 
 interface Props {
   title?: string;
@@ -27,6 +28,14 @@ const ogImagePath = image
   ? (await getImage({ src: image, width: 1200, format: 'jpg' })).src
   : withBase('/og-default.jpg');
 const ogImage = new URL(ogImagePath, Astro.site);
+
+// The phone browser's bar takes the page color from the list in global.css.
+const paper = styles.match(/--paper: light-dark\((.+?), (.+?)\)/);
+if (!paper) throw new Error('global.css needs a line like "--paper: light-dark(<light color>, <dark color>);"');
+const bars = [
+  { mode: 'light', color: paper[1] },
+  { mode: 'dark', color: paper[2] },
+];
 ---
 
 <!doctype html>
@@ -37,19 +46,30 @@ const ogImage = new URL(ogImagePath, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#2e388f" />
+    {
+      bars.map(({ mode, color }) => (
+        <meta name="theme-color" content={color} media={`(prefers-color-scheme: ${mode})`} data-mode={mode} />
+      ))
+    }
     <meta name="generator" content={Astro.generator} />
 
     <script is:inline>
-      // Pick light or dark before the page is drawn: the visitor's last choice, or their device setting.
-      (() => {
-        let theme;
-        try {
-          theme = localStorage.getItem('theme');
-        } catch {}
-        const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : device;
-      })();
+      // The site follows the visitor's device (see global.css) until they press the light/dark button.
+      // This runs before the page is drawn, so a saved choice never flashes the wrong colors.
+      window.setTheme = (choice) => {
+        const root = document.documentElement;
+        if (choice) root.dataset.theme = choice;
+        else delete root.dataset.theme;
+        for (const bar of document.querySelectorAll('meta[name="theme-color"]')) {
+          const { mode } = bar.dataset;
+          const chosen = choice === mode ? 'all' : 'not all';
+          bar.setAttribute('media', choice ? chosen : `(prefers-color-scheme: ${mode})`);
+        }
+      };
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') window.setTheme(saved);
+      } catch {}
     </script>
 
     <link rel="icon" href={withBase('/favicon.ico')} sizes="any" />

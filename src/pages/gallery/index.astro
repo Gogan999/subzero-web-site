@@ -1,15 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAlbums, ratio } from '../../lib/gallery';
+import { getAlbums, planStrip, ratio } from '../../lib/gallery';
 import { withBase } from '../../lib/url';
 
 const albums = await getAlbums();
 const years = [...new Set(albums.map((a) => a.year))];
 const photoCount = albums.reduce((n, a) => n + a.photos.length, 0);
 const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
-// A few frames from each album, starting with its cover.
-const frames = (a: (typeof albums)[number]) => [a.cover!, ...a.photos.filter((p) => p !== a.cover)].slice(0, 7);
+// The shape of a strip on phones, tablets, small laptops and bigger screens. See the media queries below.
+const shapes = [2.8, 3.6, 5.2, 6.6];
 ---
 
 <BaseLayout title="Gallery" description="Photos from SubZero Robotics competitions, build seasons, kickoffs and community outreach since 2015.">
@@ -34,8 +34,8 @@ const frames = (a: (typeof albums)[number]) => [a.cover!, ...a.photos.filter((p)
                   </span>
                 </span>
                 <span class="strip">
-                  {frames(a).map((p) => (
-                    <Image src={p.image} alt="" height={132} densities={[1, 2]} style={`--r:${ratio(p).toFixed(3)}`} />
+                  {planStrip(a, shapes).map(({ photo, from }) => (
+                    <Image src={photo.image} alt="" height={180} densities={[1, 2]} class={`from-${from}`} style={`--r:${ratio(photo).toFixed(3)}`} />
                   ))}
                 </span>
               </a>
@@ -48,7 +48,7 @@ const frames = (a: (typeof albums)[number]) => [a.cover!, ...a.photos.filter((p)
 
 <style>
   section {
-    margin-top: 44px;
+    margin-top: var(--block);
   }
   h2 {
     margin-bottom: 6px;
@@ -59,7 +59,11 @@ const frames = (a: (typeof albums)[number]) => [a.cover!, ...a.photos.filter((p)
     gap: 10px 28px;
     align-items: start;
     padding: 14px 0;
+    border-radius: var(--round);
     text-decoration: none;
+  }
+  .album:last-child {
+    padding-bottom: 0;
   }
   .label strong {
     display: block;
@@ -71,32 +75,37 @@ const frames = (a: (typeof albums)[number]) => [a.cover!, ...a.photos.filter((p)
   .album:hover strong {
     text-decoration-thickness: 2px;
   }
-  /* One strip per album, like a contact sheet. Frames that don't fit are cut off. */
+  /* One strip per album, like a contact sheet. The photos share a height and none of them is cropped. */
   .strip {
     display: flex;
-    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 6px;
-    height: 132px;
-    overflow: hidden;
   }
   .strip img {
-    --h: 132px;
-    height: var(--h);
-    flex: var(--r) 0 calc(var(--h) * var(--r) * 0.75);
+    flex: var(--r) 1 0;
     min-width: 0;
-    max-width: min(100%, calc(var(--h) * var(--r) * 1.5));
-    object-fit: cover;
-    border-radius: 8px;
+    max-width: calc(var(--r) * 180px); /* the height of the files */
+    aspect-ratio: var(--r);
+  }
+  /* A smaller screen shows fewer photos, not smaller ones. */
+  @media (max-width: 1070px) {
+    .strip .from-3 {
+      display: none;
+    }
+  }
+  @media (max-width: 576px), (min-width: 761px) and (max-width: 880px) {
+    .strip .from-2 {
+      display: none;
+    }
   }
   @media (max-width: 760px) {
     .album {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .strip {
-      height: 104px;
-    }
-    .strip img {
-      --h: 104px;
+  }
+  @media (max-width: 456px) {
+    .strip .from-1 {
+      display: none;
     }
   }
 </style>

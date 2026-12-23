@@ -45,16 +45,15 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
             interesting.
           </p>
         </section>
-
-        <section>
-          <h2>Mentoring</h2>
-          <p>
-            We are looking for adults who can help with engineering, machining, programming, design or the business side.
-            Parents are welcome too. <a href={mail('Mentoring SubZero')}>Email us about mentoring</a>.
-          </p>
-        </section>
       </div>
-      <Photo src={benchPhoto} alt="Two students working on a wire crimp at a workbench in the school shop" caption="Electrical work in the shop, 2026" sizes="(min-width: 860px) 420px, 100vw" />
+      <section class="mentoring">
+        <h2>Mentoring</h2>
+        <p>
+          We are looking for adults who can help with engineering, machining, programming, design or the business side.
+          Parents are welcome too. <a href={mail('Mentoring SubZero')}>Email us about mentoring</a>.
+        </p>
+      </section>
+      <Photo src={benchPhoto} alt="Two students working on a wire crimp at a workbench in the school shop" caption="Electrical work in the shop, 2026" sizes="(min-width: 861px) 400px, (min-width: 641px) 300px, 100vw" />
     </div>
   </div>
 </BaseLayout>
@@ -69,9 +68,12 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
   }
   .cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-    gap: 32px clamp(32px, 7vw, 100px);
+    grid-template: auto 1fr / minmax(0, 1fr) 400px;
+    gap: var(--block) clamp(32px, 7vw, 100px);
     align-items: start;
+  }
+  .cols > :global(figure) {
+    grid-area: 1 / 2 / 3;
   }
   dl {
     display: grid;
@@ -84,14 +86,31 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
   }
   dd {
     margin: 0;
+    text-wrap: pretty;
   }
   section {
-    margin-top: 40px;
     max-width: 60ch;
+  }
+  #join {
+    margin-top: var(--block);
   }
   @media (max-width: 860px) {
     .cols {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+    .cols > :global(figure) {
+      grid-row: 1;
+    }
+    .mentoring {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 640px) {
+    .cols {
+      display: block;
+    }
+    .cols > * + :global(*) {
+      margin-top: var(--block);
     }
   }
 </style>

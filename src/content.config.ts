@@ -79,6 +79,7 @@ const sponsors = defineCollection({
     status: z.enum(['current', 'past']),
     url: z.url().optional(),
     logo: z.string().optional(),
+    dark: z.string().optional(),
     display: z.enum(['logo', 'name', 'both']).optional(),
     tier: z.enum(['dynasty', 'diamond', 'platinum', 'gold', 'silver']).optional(),
     size: z.enum(['xl', 'lg', 'md', 'sm']).optional(),

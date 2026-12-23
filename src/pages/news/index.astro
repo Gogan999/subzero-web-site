@@ -48,7 +48,7 @@ const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'nu
     display: grid;
     grid-template-columns: 120px 1fr;
     gap: 0 28px;
-    padding-bottom: 32px;
+    padding-bottom: var(--block);
   }
   h2 {
     margin: 13px 0 0;
@@ -72,7 +72,6 @@ const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'nu
   li img {
     width: 150px;
     margin-top: 4px;
-    border-radius: 8px;
   }
   @media (max-width: 760px) {
     section {

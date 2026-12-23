@@ -10,13 +10,26 @@ const { sponsor } = Astro.props;
 const heights = { xl: 128, lg: 96, md: 74, sm: 56, xs: 44 };
 const h = heights[sponsor.size];
 const Tag = sponsor.url ? 'a' : 'span';
+
+// In dark mode a logo turns white, like the ones on our robot. `dark` in sponsors.yaml can keep its
+// colors, or name a second file for a logo that doesn't work in one color.
+const { logo, dark } = sponsor;
+const logos =
+  sponsor.display === 'name' || !logo
+    ? []
+    : dark === 'color'
+      ? [{ src: logo, class: undefined }]
+      : [
+          { src: logo, class: 'in-light' },
+          dark ? { src: dark, class: 'in-dark' } : { src: logo, class: 'in-dark white' },
+        ];
 ---
 
 <Tag class={`sponsor ${sponsor.size}`} href={sponsor.url} rel={sponsor.url ? 'sponsored' : undefined}>
   {
-    sponsor.display !== 'name' && sponsor.logo && (
-      <Image src={sponsor.logo} alt={sponsor.display === 'logo' ? sponsor.name : ''} height={h * 2} style={`max-height:${h}px`} />
-    )
+    logos.map(({ src, class: className }) => (
+      <Image src={src} alt={sponsor.display === 'logo' ? sponsor.name : ''} height={h * 2} style={`width:${Math.round((h * src.width) / src.height)}px`} class={className} />
+    ))
   }
   {sponsor.display !== 'logo' && <span class="name">{sponsor.name}</span>}
 </Tag>
@@ -26,17 +39,21 @@ const Tag = sponsor.url ? 'a' : 'span';
     display: flex;
     align-items: center;
     gap: 14px;
-    color: #1d1e24; /* always on white, see SponsorWall */
+    color: var(--ink);
     text-decoration: none;
   }
   a.sponsor:hover .name {
     text-decoration: underline;
   }
   .sponsor img {
-    width: auto;
     max-width: min(100%, 420px);
-    object-fit: contain;
     border-radius: 0;
+    outline: 0;
+  }
+  /* Turns any logo white and drops its white background, so one file is enough. */
+  .sponsor .white {
+    filter: invert(1) grayscale(1) brightness(4) contrast(3);
+    mix-blend-mode: screen;
   }
   .name {
     font-weight: 700;

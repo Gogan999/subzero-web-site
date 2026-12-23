@@ -6,6 +6,8 @@
 # display: logo | name | both   (default: logo if there's one, otherwise name)
 # size:    xl | lg | md | sm    (optional; normally set by the tier)
 # logo:    image file in src/assets/sponsors/ (e.g. "gene-haas.png")
+# dark:    optional. In dark mode a logo turns white by itself, like the ones on our robot.
+#          Use "color" if its own colors read well on a dark page, or name a second image file.
 # url:     optional link to their website
 
 # ---- 2025–26 season ----
@@ -14,12 +16,14 @@
   status: current
   tier: diamond
   logo: gene-haas.png
+  dark: color
   url: "https://www.ghaasfoundation.org/"
 - id: irving-community-club
   name: "Irving Community Club"
   status: current
   tier: diamond
   logo: irving-community-club.png
+  dark: color
 - id: mont-du-lac
   name: "Mont du Lac"
   status: current
@@ -49,6 +53,7 @@
   status: current
   tier: gold
   logo: millers-roofing.png
+  dark: color
 - id: usg
   name: "USG"
   status: current
@@ -64,6 +69,7 @@
   status: current
   tier: silver
   logo: buffalo-house.png
+  dark: color
 - id: community-memorial-hospital
   name: "Community Memorial Hospital"
   status: current
@@ -94,6 +100,7 @@
   size: lg
   display: both
   logo: esko-public-schools.jpg
+  dark: esko-public-schools-white.png
   url: "https://www.esko.k12.mn.us/"
 
 # ---- Past supporters (thank you!) ----

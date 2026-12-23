@@ -14,12 +14,19 @@ export async function getStaticPaths() {
 
 const { album, newer, older } = Astro.props;
 // Rows for phones, tablets and desktops: --s is a row's total width, --g the number of gaps in it.
-const layouts = [1.4, 3, 4.4].map((target, size) =>
+const layouts = [1.4, 3, 4.4].map((target) =>
   planRows(album.photos, target).flatMap((row) => {
     const sum = row.reduce((n, p) => n + ratio(p), 0);
-    return row.map(() => `--s${size}:${sum.toFixed(3)};--g${size}:${row.length - 1}`);
+    return row.map((p) => ({ sum, gaps: row.length - 1, part: ratio(p) / sum }));
   }),
 );
+const style = (i: number) => layouts.map((l, size) => `--s${size}:${l[i].sum.toFixed(3)};--g${size}:${l[i].gaps}`).join(';');
+// How wide a photo is on screen, so the browser picks a file that is big enough.
+const sizes = (i: number) => {
+  const [phone, tablet, desktop] = layouts.map((l) => l[i].part);
+  const widest = Math.ceil(Math.min(1160 * desktop, 480 * ratio(album.photos[i])));
+  return `(min-width: 1232px) ${widest}px, (min-width: 1000px) ${Math.ceil(95 * desktop)}vw, (min-width: 640px) ${Math.ceil(95 * tablet)}vw, ${Math.ceil(95 * phone)}vw`;
+};
 const photos = await Promise.all(
   album.photos.map(async (photo, i) => ({
     ...photo,
@@ -38,10 +45,10 @@ const photos = await Promise.all(
     <ul class="photos" role="list">
       {
         photos.map((photo, i) => (
-          <li style={[`--r:${ratio(photo).toFixed(3)}`, ...layouts.map((l) => l[i])].join(';')}>
+          <li style={`--r:${ratio(photo).toFixed(3)};${style(i)}`}>
             <figure>
               <a href={photo.full} class="photo" data-index={i} data-caption={photo.caption ?? ''}>
-                <Image src={photo.image} alt={photo.alt} widths={[320, 480, 720]} sizes="(min-width: 1000px) 480px, (min-width: 640px) 50vw, 92vw" />
+                <Image src={photo.image} alt={photo.alt} widths={[320, 480, 720, 1080, 1600].filter((w) => w < photo.image.width).concat(Math.min(photo.image.width, 1600))} sizes={sizes(i)} />
               </a>
               {photo.caption && <figcaption>{photo.caption}</figcaption>}
             </figure>
@@ -126,7 +133,7 @@ const photos = await Promise.all(
     display: flex;
     flex-wrap: wrap;
     gap: 20px 12px;
-    margin-top: 28px;
+    margin-top: var(--block);
   }
   .photos li {
     --sum: var(--s0);
@@ -148,6 +155,7 @@ const photos = await Promise.all(
   }
   .photo {
     display: block;
+    border-radius: var(--round);
     cursor: zoom-in;
   }
   .photo img {
@@ -158,12 +166,15 @@ const photos = await Promise.all(
     margin-top: 6px;
   }
   nav {
-    margin-top: 40px;
+    margin-top: var(--block);
     padding-top: 16px;
     border-top: 1px solid var(--rule);
   }
   nav p {
-    margin: 0 0 4px;
+    margin: 0;
+  }
+  nav p + p {
+    margin-top: 4px;
   }
 
   /* Photo viewer */
@@ -188,7 +199,7 @@ const photos = await Promise.all(
     gap: 8px;
     padding: 8px var(--gutter);
     background: var(--blue);
-    color: #fff;
+    color: var(--white);
   }
   .counter {
     margin: 0 auto 0 0;
@@ -198,40 +209,57 @@ const photos = await Promise.all(
   .controls button {
     font: inherit;
     font-weight: 650;
-    color: #fff;
+    color: var(--white);
     background: none;
-    border: 1.5px solid #fff;
+    border: 1.5px solid var(--white);
     border-radius: 999px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 5px 14px;
     cursor: pointer;
   }
-  .controls button:hover {
-    background: #fff;
-    color: var(--blue);
+  @media (hover: hover) {
+    .controls button:hover {
+      background: var(--white);
+      color: var(--blue);
+    }
   }
   .controls :focus-visible {
-    outline-color: #fff;
+    outline-color: var(--white);
   }
+  /* The photo and its caption stay together, in the middle of the screen. */
   .lightbox figure {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 10px;
     padding: 16px;
     min-height: 0;
   }
   .lightbox img {
-    max-height: 100%;
+    min-height: 0;
     max-width: 100%;
     width: auto;
     object-fit: contain;
-    align-self: center;
   }
   .lightbox figcaption {
+    flex: none;
     margin: 0;
-    min-height: 1.4em;
     font-size: 1rem;
     color: var(--ink);
     text-align: center;
+  }
+  .lightbox figcaption:empty {
+    display: none;
+  }
+  @media (max-width: 380px) {
+    .controls {
+      gap: 6px;
+      padding-inline: 10px;
+    }
+    .controls button {
+      padding-inline: 10px;
+    }
   }
 </style>

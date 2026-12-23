@@ -63,3 +63,29 @@ export function planRows(photos: Photo[], target: number): Photo[][] {
   for (let end = photos.length; end > 0; end = best[end].start) rows.unshift(photos.slice(best[end].start, end));
   return rows;
 }
+
+// Picks the photos for an album's strip on the Gallery page: the cover, then photos that fill the row
+// without being cropped. Each shape is how wide the strip is compared with its height, from phones to
+// big screens. A photo comes with the first shape that uses it.
+export function planStrip({ cover, photos }: Album, shapes: number[]): { photo: Photo; from: number }[] {
+  const strip = [{ photo: cover ?? photos[0], from: 0 }];
+  let width = ratio(strip[0].photo);
+  shapes.forEach((shape, from) => {
+    const rest = photos.filter((p) => !strip.some((s) => s.photo === p));
+    let best: { cost: number; pick: Photo[] } = { cost: Infinity, pick: [] };
+    const look = (start: number, pick: Photo[], filled: number, order: number) => {
+      // The closest fit wins. If two are about as close, take the earlier photos.
+      const cost = Math.abs(shape - filled) + order * 0.004;
+      if (cost < best.cost) best = { cost, pick };
+      if (pick.length < 3) {
+        for (let i = start; i < rest.length; i++) look(i + 1, [...pick, rest[i]], filled + ratio(rest[i]), order + i);
+      }
+    };
+    look(0, [], width, 0);
+    for (const photo of best.pick) {
+      strip.push({ photo, from });
+      width += ratio(photo);
+    }
+  });
+  return strip;
+}

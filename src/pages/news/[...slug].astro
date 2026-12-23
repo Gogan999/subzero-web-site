@@ -47,22 +47,21 @@ const showCover = cover && !post.body?.includes(`/${coverName}.`);
   h1 {
     max-width: 22ch;
   }
+  /* Never taller than 70% of the screen, or it would push the story off it. */
   article :global(.cover) {
-    max-width: 820px;
-    margin: 24px 0 28px;
-  }
-  /* Tall or square covers would push the story off the screen. */
-  article :global(.cover img) {
-    max-height: 70vh;
-    width: auto !important;
+    max-width: min(820px, 70vh * var(--r));
+    margin-block: var(--block);
   }
   nav {
-    margin-top: 40px;
+    margin-top: var(--block);
     padding-top: 16px;
     border-top: 1px solid var(--rule);
     max-width: 66ch;
   }
   nav p {
-    margin: 0 0 4px;
+    margin: 0;
+  }
+  nav p + p {
+    margin-top: 4px;
   }
 </style>

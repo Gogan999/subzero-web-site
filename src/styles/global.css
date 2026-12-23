@@ -4,39 +4,71 @@
    The look comes from the team:
    - blue and gray are the two colors in the logo
    - .bumper is the block numbers on our robot's bumpers. Use it for 5690 only.
-   - Icicles.astro is the icicles on our shirts
+   - Icicles.astro is the snow on our logo and the icicles on our shirts
    One font family, Archivo. Numbers use its narrowest, heaviest cut.
    ========================================================================== */
 
+/* Every color on the site is in this list. light-dark(first, second) is the color in
+   light mode, then in dark mode. Each pair stands out from its page about equally. */
 :root {
-  --blue: #2e388f; /* logo blue: bumpers, top line, footer */
-  --link: #2e388f; /* blue text */
-  --gray: #a7a9ac; /* logo gray: lines only, too light for text */
-  --ink: #1d1e24;
-  --soft: #55575f; /* quieter text: dates, captions */
-  --rule: #d6d7da;
-  --paper: #ffffff;
+  --blue: #2e388f; /* logo blue: bumpers, footer, photo viewer bar */
+  --white: #ffffff; /* text on blue, and snow */
+  --paper: light-dark(#ffffff, #1c1d20); /* the page */
+  --ink: light-dark(#1d1e24, #ededf0);
+  --soft: light-dark(#55575f, #a7a9af); /* quieter text: dates, captions */
+  --link: light-dark(#2e388f, #bfc5f7); /* blue text */
+  --gray: light-dark(#a7a9ac, #56585d); /* logo gray: lines only, too light for text */
+  --rule: light-dark(#cfd0d3, #3b3d43); /* thin lines */
+  --photo-edge: light-dark(transparent, #484a51); /* so dark photos don't fade into the dark page */
+  --snow-edge: light-dark(#73757a, transparent); /* so the logo's snow shows on the white page */
 
   --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
-  --round: 12px; /* corners of photos and blue blocks */
+  --round: 14px; /* corners of photos and blue blocks */
   --page: 1160px;
   --gutter: clamp(16px, 4vw, 36px);
-
-  color-scheme: light;
+  /* The only two spaces between parts of a page: one between sections, one inside them. */
+  --section: clamp(48px, 5.625vw, 72px);
+  --block: clamp(28px, 3.125vw, 40px);
 }
 
-/* Dark mode. The site starts in the visitor's device setting, and the button in
-   the top bar changes it (see BaseLayout.astro and Header.astro). */
+/* Light or dark. The site follows the visitor's device until they press the button in the
+   top bar, which sets data-theme (see BaseLayout.astro and Header.astro).
+   Use .in-light and .in-dark for things that belong to one mode, like the sun and moon. */
+:root {
+  color-scheme: light dark;
+  --in-light: block;
+  --in-dark: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --in-light: none;
+    --in-dark: block;
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --in-light: block;
+  --in-dark: none;
+}
 :root[data-theme='dark'] {
-  --blue: #3843a6;
-  --link: #b3baf5;
-  --gray: #73757a;
-  --ink: #ededf0;
-  --soft: #b5b7bd;
-  --rule: #3d3f45;
-  --paper: #1c1d20;
-
   color-scheme: dark;
+  --in-light: none;
+  --in-dark: block;
+}
+/* Paper is white, so printing always uses light mode. */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --in-light: block;
+    --in-dark: none;
+  }
+}
+.in-light {
+  display: var(--in-light);
+}
+.in-dark {
+  display: var(--in-dark);
 }
 
 *,
@@ -56,6 +88,17 @@ body {
   font-size: 1.0625rem;
   line-height: 1.6;
 }
+/* On a short page the blue footer still reaches the bottom of the window. */
+@media screen {
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  body > footer {
+    flex-grow: 1;
+  }
+}
 img,
 svg {
   display: block;
@@ -66,6 +109,8 @@ img {
 }
 main img {
   border-radius: var(--round);
+  outline: 1px solid var(--photo-edge);
+  outline-offset: -1px;
 }
 h1,
 h2,
@@ -88,6 +133,15 @@ h3 {
 p {
   margin: 0 0 1em;
 }
+/* No single word alone on the last line, in browsers that can do it. */
+p,
+figcaption {
+  text-wrap: pretty;
+}
+/* The space after a part of a page comes from --section or --block, not from its last line. */
+:is(p, ul, ol):last-child {
+  margin-bottom: 0;
+}
 a {
   color: var(--link);
   text-decoration-thickness: 1px;
@@ -99,6 +153,10 @@ a:hover {
 :focus-visible {
   outline: 3px solid var(--link);
   outline-offset: 3px;
+}
+/* The outline follows the corners of whatever it is around, so give plain links round ones. */
+:where(:focus-visible) {
+  border-radius: 6px;
 }
 ul,
 ol {
@@ -140,7 +198,7 @@ figcaption {
 }
 /* Space between the top bar and a page's first line, and after its last. */
 .page {
-  padding-block: clamp(28px, 4vw, 52px) clamp(56px, 8vw, 96px);
+  padding-block: var(--block) var(--section);
 }
 .text {
   max-width: 66ch;
@@ -150,13 +208,15 @@ figcaption {
 .bumper {
   display: inline-block;
   background: var(--blue);
-  color: #fff;
+  color: var(--white);
   font-stretch: 62%;
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.02em;
-  border-radius: calc(var(--round) * 1.4);
+  border-radius: var(--round);
   padding: 0.16em 0.32em 0.14em;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .sr-only {
@@ -176,7 +236,7 @@ figcaption {
   background: var(--paper);
   color: var(--link);
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: var(--round);
 }
 .skip-link:focus {
   top: 12px;
@@ -189,9 +249,12 @@ figcaption {
 .prose h3 {
   margin-top: 1.4em;
 }
+.prose :last-child > img:last-child {
+  margin-bottom: 0;
+}
 .prose img {
   margin: 1.6em 0;
-  max-height: 76vh;
+  max-height: min(76vh, 640px);
   width: auto;
 }
 /* Photos may run wider than the text. */

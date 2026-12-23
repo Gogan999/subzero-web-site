@@ -2,8 +2,8 @@
 title: "LEGO Robots Summer Camp"
 date: 2016-06-27
 summary: "Our first LEGO robotics summer camp: young builders learned to program robots to cross an obstacle course."
-cover: ../../assets/gallery/2016-lego-camp/12.jpg
-coverAlt: "Camp shirt that reads SubZero's Thawed Out Summer Camp"
+cover: ../../assets/gallery/2016-lego-camp/04.jpg
+coverAlt: "Two campers with the LEGO robot they built"
 tags: ["Outreach"]
 ---
 

@@ -129,7 +129,7 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
   }
   .parade {
     margin-top: var(--block);
-    grid-template-columns: 1fr 760px;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 760px);
     align-items: start;
   }
   /* A strip of wall is trimmed off the top, so the whole photo fits on a laptop screen. */
@@ -142,7 +142,7 @@ const album = (id: string) => withBase(`/gallery/${id}/`);
     object-position: bottom;
   }
   .kits {
-    grid-template-columns: 1fr minmax(0, 740px);
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 740px);
     align-items: start;
   }
   .lego {

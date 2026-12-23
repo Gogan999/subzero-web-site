@@ -12,6 +12,8 @@ const seasons = await getSeasons();
 const stats = await getTeamStats();
 const albumIds = new Set((await getAlbums()).map((a) => a.id));
 const wonEvent = (result?: string) => result?.startsWith('Event Champions') ?? false;
+// "Alliance 2 captain ·" stays on one line.
+const together = (result?: string) => result?.replace(/ (?=\d|captain|·)/g, '\u00a0');
 
 // One table row per event. Awards go beside the event they were won at.
 const rows = seasons.map((s) => ({
@@ -41,7 +43,7 @@ const rows = seasons.map((s) => ({
           <a href={site.social.firstEvents}>FIRST Events</a> and <a href={site.social.blueAlliance}>The Blue Alliance</a>.
         </p>
       </div>
-      <Photo src={iowaPhoto} alt="SubZero students with the 2017 Iowa Regional winner banner, the trophy and their robot" caption="After winning the Iowa Regional, 2017" sizes="(min-width: 800px) 460px, 100vw" eager />
+      <Photo src={iowaPhoto} alt="SubZero students with the 2017 Iowa Regional winner banner, the trophy and their robot" caption="After winning the Iowa Regional, 2017" sizes="(min-width: 901px) 460px, 100vw" eager />
     </div>
 
     <table>
@@ -78,7 +80,7 @@ const rows = seasons.map((s) => ({
                     </td>
                     <td data-label="Rank">{e.rank}</td>
                     <td data-label="Record">{e.record}</td>
-                    <td data-label="Playoffs">{e.result}</td>
+                    <td data-label="Playoffs">{together(e.result)}</td>
                     <td data-label="Awards">{e.awards.join(', ')}</td>
                   </>
                 ) : (
@@ -154,6 +156,9 @@ const rows = seasons.map((s) => ({
     margin-top: 6px;
     font-weight: 650;
   }
+  [colspan] {
+    text-wrap: balance;
+  }
   .event .small {
     display: block;
     font-weight: 400;
@@ -163,7 +168,7 @@ const rows = seasons.map((s) => ({
     color: var(--link);
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
     .intro {
       grid-template-columns: 1fr;
     }

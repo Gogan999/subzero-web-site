@@ -135,8 +135,14 @@ p {
 }
 /* No single word alone on the last line, in browsers that can do it. */
 p,
-figcaption {
+li,
+th,
+td,
+dd {
   text-wrap: pretty;
+}
+figcaption {
+  text-wrap: balance;
 }
 /* The space after a part of a page comes from --section or --block, not from its last line. */
 :is(p, ul, ol):last-child {

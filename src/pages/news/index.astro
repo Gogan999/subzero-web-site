@@ -1,70 +1,96 @@
 ---
-import Icon from '../../components/Icon.astro';
-import NewsCard from '../../components/NewsCard.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getNews } from '../../lib/content';
 import { withBase } from '../../lib/url';
 
-import headerPhoto from '../../assets/gallery/2024-mn-state/01.jpg';
-
 const posts = await getNews();
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <BaseLayout title="News" description="News, competition recaps and team updates from SubZero Robotics, FRC Team 5690.">
-  <PageHeader image={headerPhoto} title="News" lead="Competition recaps, awards, outreach and team updates.">
-    <p class="rss">
-      <a href={withBase('/rss.xml')}><Icon name="rss" size={16} /> Subscribe via RSS</a>
-    </p>
-  </PageHeader>
-
-  <section class="section">
-    <div class="container">
-      {
-        years.map((year) => (
-          <section class="year-group" aria-labelledby={`y-${year}`}>
-            <h2 id={`y-${year}`} class="year">{year}</h2>
-            <div class="grid grid--3">
-              {posts
-                .filter((p) => p.data.date.getUTCFullYear() === year)
-                .map((post) => (
-                  <NewsCard post={post} />
-                ))}
-            </div>
-          </section>
-        ))
-      }
-    </div>
-  </section>
+  <div class="wrap page">
+    <h1>News</h1>
+    {
+      years.map((year) => (
+        <section aria-labelledby={`y-${year}`}>
+          <h2 id={`y-${year}`}>{year}</h2>
+          <ul role="list">
+            {posts
+              .filter((p) => p.data.date.getUTCFullYear() === year)
+              .map((post) => (
+                <li>
+                  <time datetime={post.data.date.toISOString()}>{day(post.data.date)}</time>
+                  <div>
+                    <h3>
+                      <a href={withBase(`/news/${post.id}/`)}>{post.data.title}</a>
+                    </h3>
+                    <p>{post.data.summary}</p>
+                  </div>
+                  {post.data.cover && <Image src={post.data.cover} alt="" width={150} densities={[1, 2]} />}
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+    <p class="small">You can also follow the news in a feed reader with our <a href={withBase('/rss.xml')}>RSS feed</a>.</p>
+  </div>
 </BaseLayout>
 
 <style>
-  .rss {
-    margin: 20px 0 0;
+  .page {
+    max-width: calc(980px + var(--gutter) * 2);
+    margin-inline: max(0px, calc((100vw - var(--page) - var(--gutter) * 2) / 2)) auto;
   }
-  .rss a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
+  section {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0 28px;
+    padding-bottom: 32px;
   }
-  .year-group + .year-group {
-    margin-top: clamp(40px, 6vw, 64px);
+  h2 {
+    margin: 13px 0 0;
   }
-  .year {
-    font-size: 1.1rem;
-    letter-spacing: 0.12em;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
+  li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr auto;
+    gap: 4px 20px;
+    padding: 16px 0;
+    border-top: 1px solid var(--rule);
   }
-  .year::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
+  time {
+    color: var(--soft);
+  }
+  h3 {
+    margin: 0 0 4px;
+  }
+  li p {
+    margin: 0;
+  }
+  li img {
+    width: 150px;
+    margin-top: 4px;
+    border-radius: 8px;
+  }
+  @media (max-width: 760px) {
+    section {
+      grid-template-columns: 1fr;
+    }
+    h2 {
+      margin: 0 0 10px;
+    }
+    li {
+      grid-template-columns: 1fr auto;
+      gap: 2px 16px;
+    }
+    li > :not(img) {
+      grid-column: 1;
+    }
+    li img {
+      grid-area: 1 / 2 / 3;
+      width: 104px;
+    }
   }
 </style>

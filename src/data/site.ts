@@ -9,7 +9,7 @@ export const site = {
   founded: 2014,
   rookieYear: 2015,
   description:
-    'SubZero Robotics is FIRST Robotics Competition Team 5690 from Esko High School in Esko, Minnesota. Students design, build and program competition robots while learning engineering, business and leadership skills.',
+    'SubZero Robotics is FIRST Robotics Competition Team 5690 from Esko High School in Esko, Minnesota. Students in grades 9–12 design, build and program a new competition robot every year.',
   // The only email address that belongs on this site. Never add a personal one.
   email: 'subzerorobotics@esko.k12.mn.us',
   address: {

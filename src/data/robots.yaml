@@ -7,7 +7,7 @@
 - id: "2026"
   name: "DAKOTA"
   game: "REBUILT"
-  summary: "A 360° turret and adjustable hooded shooter that scores fuel from anywhere in the alliance zone, even under defense."
+  summary: "Has a turret that turns 360° and an adjustable hooded shooter, so it can score fuel from anywhere in the alliance zone."
   specs:
     - "REV MAXSwerve, 19.7 ft/s"
     - "Turret with AprilTag auto-aim"
@@ -33,7 +33,7 @@
 - id: "2024"
   name: "Lil' Scoots"
   game: "CRESCENDO"
-  summary: "Our 10th-season robot: a compact swerve bot that fit under the stage and scored in both the Speaker and Amp."
+  summary: "Our 10th-season robot. It was short enough to drive under the stage, and it scored in both the Speaker and the Amp."
   specs:
     - "REV MAXSwerve"
     - "Under-the-bumper dual-sided intake"
@@ -84,4 +84,4 @@
 - id: "2015"
   name: "T.O.M."
   game: "RECYCLE RUSH"
-  summary: "Our rookie robot, built from the Kit of Parts, won the Rookie Inspiration Award at our very first regional."
+  summary: "Our rookie robot, built from the Kit of Parts, won the Rookie Inspiration Award at our first regional."

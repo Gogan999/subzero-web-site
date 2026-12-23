@@ -39,6 +39,8 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   integrations: [sitemap()],
+  // Keeps the space between a word and a link that starts on the next line.
+  compressHTML: true,
   markdown: {
     processor: satteri({ hastPlugins: [baseLinks] }),
   },

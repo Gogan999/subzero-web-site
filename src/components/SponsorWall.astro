@@ -1,114 +1,34 @@
 ---
-import { getSponsorGroups, getSponsors } from '../lib/sponsors';
+import { getSponsorGroups } from '../lib/sponsors';
 import SponsorLogo from './SponsorLogo.astro';
 
-interface Props {
-  /** "full" = larger sponsors first, sized by tier (tier names stay private); "strip" = one compact row of logos. */
-  variant?: 'full' | 'strip';
-}
-const { variant = 'full' } = Astro.props;
-const groups = variant === 'full' ? await getSponsorGroups() : [];
-const strip = variant === 'strip' ? (await getSponsors('current')).sort((a, b) => order(a.size) - order(b.size)) : [];
-function order(size: string) {
-  return ['xl', 'lg', 'md', 'sm', 'xs'].indexOf(size);
-}
+const sponsors = (await getSponsorGroups()).flatMap((g) => g.sponsors);
 ---
 
-{
-  variant === 'full' ? (
-    <div class="wall">
-      {groups.map((g) => (
-        <ul class={`wall-row row-${g.sponsors[0].size}`} role="list">
-            {g.sponsors.map((s) => (
-              <li>
-                <SponsorLogo sponsor={s} />
-              </li>
-            ))}
-        </ul>
-      ))}
-    </div>
-  ) : (
-    <ul class="strip" role="list">
-      {strip.map((s) => (
-        <li class={`strip-${s.size}`}>
-          <SponsorLogo sponsor={{ ...s, size: s.size === 'xl' || s.size === 'lg' ? 'md' : 'sm' }} />
-        </li>
-      ))}
-    </ul>
-  )
-}
+<ul role="list">
+  {
+    sponsors.map((s) => (
+      <li>
+        <SponsorLogo sponsor={s} />
+      </li>
+    ))
+  }
+</ul>
 
 <style>
-  /* One centered row per giving level, largest first; tile width is the only cue. */
-  .wall {
-    display: grid;
-    gap: 14px;
-  }
-  .wall-row {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  ul {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
+    align-items: center;
+    gap: clamp(24px, 3.4vw, 40px) clamp(28px, 4.5vw, 60px);
   }
-  .wall-row li {
-    flex: 0 1 var(--w);
+  li {
+    max-width: 100%;
   }
-  .row-xl {
-    --w: 360px;
-  }
-  .row-lg {
-    --w: 300px;
-  }
-  .row-md {
-    --w: 228px;
-  }
-  .row-sm {
-    --w: 176px;
-  }
-  .row-xs {
-    --w: 136px;
-  }
-  @media (max-width: 640px) {
-    .row-xl,
-    .row-lg {
-      --w: 100%;
-    }
-    .row-md {
-      --w: calc(50% - 7px);
-    }
-    .row-sm,
-    .row-xs {
-      --w: calc(33.333% - 10px);
-    }
-  }
-  .wall-row li,
-  .strip li {
-    display: grid;
-  }
-  .strip {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
-  .strip-xl,
-  .strip-lg,
-  .strip-md {
-    flex: 0 1 200px;
-  }
-  .strip-sm,
-  .strip-xs {
-    flex: 0 1 160px;
-  }
-  @media (max-width: 640px) {
-    .strip li {
-      flex: 0 1 calc(50% - 5px);
-    }
+  /* Most logos have black lettering, so in dark mode they sit on a white sheet. */
+  :global([data-theme='dark']) ul {
+    padding: clamp(18px, 3vw, 36px);
+    background: #fff;
+    border-radius: calc(var(--round) * 1.4);
   }
 </style>

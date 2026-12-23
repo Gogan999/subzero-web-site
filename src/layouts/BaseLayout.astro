@@ -1,10 +1,5 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/500.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow-condensed/600.css';
-import '@fontsource/barlow-condensed/700.css';
 import '../styles/global.css';
 
 import type { ImageMetadata } from 'astro';
@@ -42,8 +37,20 @@ const ogImage = new URL(ogImagePath, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#050b16" />
+    <meta name="theme-color" content="#2e388f" />
     <meta name="generator" content={Astro.generator} />
+
+    <script is:inline>
+      // Pick light or dark before the page is drawn: the visitor's last choice, or their device setting.
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : device;
+      })();
+    </script>
 
     <link rel="icon" href={withBase('/favicon.ico')} sizes="any" />
     <link rel="icon" href={withBase('/favicon-32.png')} type="image/png" sizes="32x32" />

@@ -50,8 +50,8 @@ const seasons = defineCollection({
     game: z.string(),
     robot: z.string().optional(),
     summary: z.string().optional(),
-    highlight: z.boolean().default(false),
     album: z.string().optional(),
+    photo: z.string().optional(), // a file in the album above, for the home page
     events: z.array(event).default([]),
     awards: z.array(z.object({ name: z.string(), event: z.string() })).default([]),
   }),

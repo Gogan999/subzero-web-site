@@ -1,13 +1,15 @@
 # Season-by-season history, newest first.
 # Source: official results at https://frc-events.firstinspires.org/<year>/team/5690
 # To add a new season, copy the top entry and edit it. `robot`, `summary`,
-# `events` and `awards` are all optional.
+# `events` and `awards` are all optional. The history page shows the summary
+# only for a season with no events.
 
 - id: "2026"
   game: "REBUILT"
   robot: "DAKOTA"
   summary: "Two regionals, two playoff runs, and a Creativity Award at our home event."
   album: "2026-season-highlights"
+  photo: "16.jpg" # a photo from that album for the home page
   events:
     - name: "Lake Superior Regional"
       location: "Duluth, MN"
@@ -110,7 +112,7 @@
 
 - id: "2021"
   game: "INFINITE RECHARGE at Home"
-  summary: "With in-person events cancelled, we took on FIRST's at-home challenges, built our skills and served our community, then reunited at the fall Minne Mini."
+  summary: "In-person events were cancelled. We did FIRST's at-home challenges and community service, then played at the Minne Mini in the fall."
   album: "2020-2021-season"
 
 - id: "2020"
@@ -131,7 +133,6 @@
 - id: "2019"
   game: "DESTINATION: DEEP SPACE"
   summary: "Lake Superior Regional Champions, and our third trip to the FIRST Championship."
-  highlight: true
   album: "2019-minne-mini"
   events:
     - name: "Lake Superior Regional"
@@ -176,7 +177,6 @@
   game: "FIRST STEAMWORKS"
   robot: "Nigel Thornberry"
   summary: "Iowa Regional Champions, and a top-10 seed and semifinal run at the FIRST Championship."
-  highlight: true
   album: "2017-steamworks-kickoff"
   events:
     - name: "Lake Superior Regional"
@@ -203,8 +203,7 @@
 - id: "2016"
   game: "FIRST STRONGHOLD"
   robot: "Sir B.A.R.D. (Breaching And Recon Device)"
-  summary: "Our breakout year: 3rd seed and finalists at Lake Superior, an Industrial Design Award, and our first trip to the FIRST Championship."
-  highlight: true
+  summary: "Third seed and finalists at Lake Superior, an Industrial Design Award, and our first trip to the FIRST Championship."
   album: "2016-world-championships"
   events:
     - name: "Lake Superior Regional"
@@ -229,7 +228,7 @@
 - id: "2015"
   game: "RECYCLE RUSH"
   robot: "T.O.M."
-  summary: "Rookie season! We built our first robot from the Kit of Parts and were recognized at our very first regional."
+  summary: "Our first season. We built the robot from the Kit of Parts and won the Rookie Inspiration Award at our first regional."
   album: "2015-rookie-year"
   events:
     - name: "Lake Superior Regional"

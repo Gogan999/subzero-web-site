@@ -1,162 +1,190 @@
 ---
-import { Image } from 'astro:assets';
-import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
 import { withBase } from '../lib/url';
 
-import legoCamp from '../assets/gallery/2016-lego-camp/12.jpg';
-import fll from '../assets/gallery/2016-rookie-fll-teams/06.jpg';
-import funDays from '../assets/gallery/2016-esko-fun-days/02.jpg';
-import huskies from '../assets/gallery/2016-huskies-night/01.jpg';
-import kickoff from '../assets/news/kickoff-2018/topperbots-workshop.jpg';
+import float from '../assets/gallery/2016-esko-fun-days/03.jpg';
+import floatBanners from '../assets/gallery/2016-esko-fun-days/06.jpg';
+import fringe from '../assets/gallery/2016-esko-fun-days/01.jpg';
+import blankets from '../assets/gallery/2020-2021-season/16.jpg';
+import campShirt from '../assets/gallery/2016-lego-camp/12.jpg';
+import fllShirt from '../assets/gallery/2016-rookie-fll-teams/03.jpg';
+import fllRobot from '../assets/gallery/2016-rookie-fll-teams/06.jpg';
+import workshop from '../assets/news/kickoff-2018/topperbots-workshop.jpg';
 import jumpstart from '../assets/gallery/2016-jumpstart/06.jpg';
-import service from '../assets/gallery/2020-2021-season/16.jpg';
-import minneMini from '../assets/gallery/2019-minne-mini/08.jpg';
+import ballpark from '../assets/gallery/2016-huskies-night/01.jpg';
 
-const programs = [
-  {
-    title: 'LEGO Robotics Summer Camp',
-    text: 'Our "Thawed Out" summer camp introduces younger students to building and programming LEGO robots, with obstacle-course challenges and friendly competition.',
-    image: legoCamp,
-    alt: 'Camp shirt that reads SubZero\'s Thawed Out Summer Camp',
-    album: '2016-lego-camp',
-  },
-  {
-    title: 'FIRST LEGO League teams',
-    text: "SubZero helped sponsor and mentor Esko's rookie FIRST LEGO League teams, Esko Frozen Robotics and 7-7 & Older, building a pipeline of future SubZero members.",
-    image: fll,
-    alt: 'LEGO robot on a FIRST LEGO League practice table',
-    album: '2016-rookie-fll-teams',
-  },
-  {
-    title: 'Hosting kickoff with Northland teams',
-    text: 'Together with the Marshall School TopperBots (4230), we have co-hosted kickoff strategy workshops where Northland FRC teams break down the new game together.',
-    image: kickoff,
-    alt: 'FRC teams in a breakout session at the kickoff workshop',
-    album: '2017-steamworks-kickoff',
-  },
-  {
-    title: 'Community events',
-    text: "From the Esko Fun Days parade, with a candy-and-T-shirt cannon robot, to Robotics Night at a Duluth Huskies game, we bring robots wherever our community gathers. We've also volunteered to help set up Bentleyville's Tour of Lights.",
-    image: funDays,
-    alt: 'SubZero team members with their parade float at Esko Fun Days',
-    album: '2016-esko-fun-days',
-  },
-  {
-    title: 'Driving lessons for future engineers',
-    text: 'Nothing sparks interest like taking the controls. At community events, kids get to drive our competition robots with a SubZero driver by their side.',
-    image: huskies,
-    alt: 'Our 2016 robot, Sir B.A.R.D., at the Duluth Huskies ballpark',
-    album: '2016-huskies-night',
-  },
-  {
-    title: 'Sharing what we learn',
-    text: "We've presented at St. Cloud State's JUMPSTART workshop, written for the BlueDevil Press with the Duluth East Daredevils, and talked robots live on WKLK radio.",
-    image: jumpstart,
-    alt: 'SubZero alumni presenting at the JUMPSTART workshop',
-    album: '2016-jumpstart',
-  },
-  {
-    title: 'Serving our community',
-    text: 'When the pandemic kept us out of the shop, we turned our energy to service: assembling STEM kits for local elementary students and making fleece tie blankets.',
-    image: service,
-    alt: 'Fleece tie blankets the team made',
-    album: '2020-2021-season',
-  },
-  {
-    title: 'Off-season events',
-    text: 'Events like the Minne Mini keep our skills sharp between seasons and give new members their first taste of competition.',
-    image: minneMini,
-    alt: 'SubZero at the Minne Mini off-season event',
-    album: '2019-minne-mini',
-  },
-];
+const album = (id: string) => withBase(`/gallery/${id}/`);
 ---
 
 <BaseLayout
   title="Outreach"
-  description="How SubZero Robotics shares STEM with Esko and the Northland: LEGO camps, FIRST LEGO League teams, kickoff workshops, parades and community service."
+  description="Parades, LEGO camps, workshops and service projects: what SubZero Robotics does in Esko and the Northland outside of competition."
 >
-  <PageHeader
-    image={legoCamp}
-    title="Outreach"
-    lead="Building robots is only half of what we do. We work to inspire younger students, support fellow teams and give back to the community that supports us."
-  />
+  <div class="wrap page">
+    <h1>Outreach</h1>
+    <p class="text">
+      Some of what we have done outside of competitions, in Esko and around the Northland. If you want a robot at your
+      event, email <a href={`mailto:${site.email}?subject=${encodeURIComponent('Robot at our event')}`}>{site.email}</a>.
+    </p>
 
-  <section class="section">
-    <div class="container">
-      <ul class="programs" role="list">
-        {
-          programs.map((p) => (
-            <li class="program">
-              <div class="media">
-                <Image src={p.image} alt={p.alt} width={600} height={360} fit="cover" widths={[400, 600, 900]} sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 100vw" />
-              </div>
-              <div class="body">
-                <h2>{p.title}</h2>
-                <p>{p.text}</p>
-                <a class="photos-link" href={withBase(`/gallery/${p.album}/`)}>
-                  View photos
-                </a>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+    <section class="parade">
+      <Photo src={float} alt="A trailer with blue metallic fringe, a SubZero banner and a robot frame on it" sizes="(min-width: 1230px) 1160px, 100vw" class="main" eager />
+      <div>
+        <h2>The Esko Fun Days parade</h2>
+        <p>
+          In 2016 we turned a trailer into a float for the parade. We also built a robot that shoots candy and T-shirts
+          into the crowd, and team members took turns in a dunk tank.
+        </p>
+        <p><a href={album('2016-esko-fun-days')}>Fun Days photos</a></p>
+      </div>
+      <Photo src={floatBanners} alt="The float from behind, with three blue FIRST award banners on it" caption="We hung our award banners on the back." sizes="(min-width: 800px) 300px, 50vw" />
+      <Photo src={fringe} alt="Two students wearing the float's blue and silver fringe as skirts" caption="Getting ready to put on the fringe." sizes="(min-width: 800px) 420px, 100vw" />
+    </section>
 
-  <section class="section section--alt">
-    <div class="container narrow">
-      <h2>Want SubZero at your event?</h2>
-      <p class="lead">
-        Schools, libraries, festivals and community groups: we'd love to bring a robot and talk STEM with your audience.
-      </p>
-      <a class="btn btn--primary" href={withBase('/contact/')}>Get in touch</a>
-    </div>
-  </section>
+    <section class="kits">
+      <div>
+        <h2>Blankets and STEM kits</h2>
+        <p>
+          Most of the 2020–21 season was remote. We put together STEM kits for local elementary
+          students and made fleece tie blankets.
+        </p>
+        <p><a href={album('2020-2021-season')}>Photos from that year</a></p>
+      </div>
+      <Photo src={blankets} alt="Six masked students holding up the fleece tie blankets they made" sizes="(min-width: 900px) 740px, 100vw" />
+    </section>
+
+    <section class="lego">
+      <h2>LEGO camp and LEGO League</h2>
+      <div class="photos">
+      <Photo src={campShirt} alt="Blue shirt that reads SubZero's Thawed Out Summer Camp" sizes="(min-width: 800px) 560px, 100vw" />
+      <Photo src={fllShirt} alt="Blue shirt with an igloo built out of LEGO bricks and the words Esko FLL" sizes="(min-width: 800px) 270px, 50vw" />
+      <Photo src={fllRobot} alt="A LEGO robot carrying a small box across a practice table" sizes="(min-width: 800px) 210px, 50vw" />
+      </div>
+      <div class="text">
+        <p>
+          We ran our first LEGO robotics camp in June 2016 and called it Thawed Out. Campers programmed robots to get
+          over a course of obstacles.
+          <a href={withBase('/news/lego-robots-summer-camp/')}>Read about the camp</a>.
+        </p>
+        <p>
+          That fall we helped sponsor and mentor two rookie FIRST LEGO League teams from Esko, Esko Frozen Robotics and
+          7-7 &amp; Older. <a href={album('2016-rookie-fll-teams')}>LEGO League photos</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="teach">
+      <Photo src={workshop} alt="Two students speaking at a podium, one from the TopperBots and one from SubZero" caption="Kickoff workshop with the TopperBots, 2018" sizes="(min-width: 900px) 520px, 100vw" />
+      <div>
+        <h2>Working with other teams</h2>
+        <p>
+          We have hosted kickoff workshops with the Marshall School TopperBots (4230), where Northland teams work
+          through the rules of the new game together. <a href={album('2017-steamworks-kickoff')}>2017 workshop</a>,
+          <a href={withBase('/news/kickoff-2018/')}>2018 workshop</a>
+        </p>
+        <p>
+          In 2016 two of our alumni went to St. Cloud State's JUMPSTART workshop to explain how we reached the FIRST
+          Championship in our second year. <a href={album('2016-jumpstart')}>JUMPSTART photos</a>
+        </p>
+        <Photo src={jumpstart} alt="Two SubZero alumni giving a talk next to a projector screen" sizes="(min-width: 900px) 360px, 70vw" class="inset" />
+      </div>
+    </section>
+
+    <section class="ballpark">
+      <Photo src={ballpark} alt="Our 2016 robot, Sir B.A.R.D., with blue 5690 bumpers, parked on concrete" sizes="(min-width: 800px) 560px, 100vw" />
+      <div>
+        <h2>Robotics Night at the Huskies</h2>
+        <p>
+          We took Sir B.A.R.D. to a Duluth Huskies baseball game in June 2016 and showed kids how to drive it.
+        </p>
+      </div>
+    </section>
+
+    <h2>Also</h2>
+    <ul class="text">
+      <li>
+        We wrote for the BlueDevil Press with the Duluth East Daredevils (2512).
+        <a href={withBase('/news/press-collaboration/')}>March 2016</a>
+      </li>
+      <li>
+        We went on WKLK radio to talk about our season. <a href={withBase('/news/subzero-on-wklk-radio/')}>April 2016</a>
+      </li>
+      <li>We volunteered to help set up Bentleyville's Tour of Lights.</li>
+    </ul>
+  </div>
 </BaseLayout>
 
 <style>
-  .programs {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  section {
     display: grid;
-    gap: 40px 28px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px clamp(20px, 3vw, 40px);
+    margin-block: clamp(40px, 5vw, 64px);
   }
-  .program {
+  section h2 {
+    margin-bottom: 0.4em;
+  }
+  section p:last-child {
+    margin-bottom: 0;
+  }
+  .parade {
+    margin-top: 28px;
+    grid-template-columns: 1fr 300px 420px;
+    align-items: start;
+  }
+  .parade :global(.main) {
+    grid-column: 1 / -1;
+  }
+  .kits {
+    grid-template-columns: 1fr minmax(0, 740px);
+    align-items: start;
+  }
+  .lego {
+    gap: 16px;
+  }
+  .lego h2 {
+    margin: 0;
+  }
+  .photos {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 14px;
   }
-  .media :global(img) {
-    width: 100%;
-    aspect-ratio: 5 / 3;
-    object-fit: cover;
+  .photos :global(figure) {
+    flex: var(--r) 1 0;
   }
-  .body {
-    padding-top: 14px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
+  .teach {
+    grid-template-columns: minmax(0, 520px) 1fr;
+    align-items: start;
   }
-  .body h2 {
-    font-size: 1.35rem;
-    margin-bottom: 6px;
+  .teach :global(.inset) {
+    max-width: 360px;
+    margin-top: 20px;
   }
-  .body p {
-    color: var(--text-soft);
-    font-size: 0.97rem;
-    line-height: 1.5;
-    margin-bottom: 10px;
+  .ballpark {
+    grid-template-columns: minmax(0, 560px) 1fr;
+    align-items: center;
   }
-  .photos-link {
-    margin-top: auto;
-    font-weight: 600;
-    font-size: 0.95rem;
+  li + li {
+    margin-top: 0.4em;
   }
-  .narrow .lead {
-    margin-bottom: 18px;
+  @media (max-width: 1000px) {
+    .parade {
+      grid-template-columns: 5fr 7fr;
+    }
+    .parade > div {
+      grid-column: 1 / -1;
+    }
+    .kits,
+    .teach,
+    .ballpark {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 700px) {
+    .photos :global(figure:first-child) {
+      flex-basis: 100%;
+    }
   }
 </style>
